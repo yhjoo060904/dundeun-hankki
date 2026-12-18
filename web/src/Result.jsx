@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bowl, BowlGlyph } from './icons'
 import { DELIVERY_OFFICE, JUSTDREAM, fmtDist, SITE_BY_ID } from './lib/geo'
 import {
-  DAY_FULL, DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, daysText, lightReason, priorityLine, siteWhen, todayIdx,
+  DAY_FULL, DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, daysText, priorityLine, siteWhen, todayIdx,
 } from './lib/rules'
 import { loadDiary, saveDiary, sendRecord, shrinkPhoto } from './lib/store'
 
@@ -381,7 +381,6 @@ export default function Result(props) {
     const needed = week.needs[`${today}-${meal}`]
     let info = null
     if (inPlan && receiving) info = delivery ? '도시락 배달 받는 끼니예요.' : `${applied.name} ${applied.open}~${applied.close}`
-    else if (inPlan) info = lightReason(plan)
     const calBtn = inPlan && receiving && !delivery && meal >= cur && !e && (
       <button className="btn sm gray" onClick={() => { makeIcs(applied, today); say('달력 파일을 내려받았어요. 30분 전에 알려요.') }}>
         달력에 넣기

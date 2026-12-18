@@ -141,7 +141,7 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
   const site = pool.find((s) => s.id === siteId) || pool[0]
   const others = pool.filter((s) => s.id !== site.id)
   const lines = applySentence(answers, dongName, plan, proxy)
-  const steps = ['어디에 거나', '뭐라고 하나', '신청한 다음']
+  const steps = ['어디로 걸까요?', '뭐라고 말할까요?', '신청한 다음엔요?']
 
   return (
     <div className="full">
@@ -160,7 +160,7 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
       <div className="full-body">
         {step === 0 && (
           <>
-            <h2>어디에 거나</h2>
+            <h2>어디로 전화해 볼까요?</h2>
             <div className="info-block">
               <p className="big-name">{site.name}</p>
               <p className="card-muted">
@@ -184,7 +184,7 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
         )}
         {step === 1 && (
           <>
-            <h2>뭐라고 하나</h2>
+            <h2>이렇게 말씀해 보세요</h2>
             <p className="note">이 화면을 창구에 보여주거나 전화로 읽어 주세요.</p>
             <div className="say-box">
               {lines.map((l) => (
@@ -206,7 +206,7 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
         )}
         {step === 2 && (
           <>
-            <h2>신청한 다음</h2>
+            <h2>신청한 다음엔 이렇게 돼요</h2>
             <p className="note">신청하면 조사 후 선정되고, 기다릴 수 있어요. 신청했으면 아래 버튼을 눌러 주세요. 다음에 열 때 연락 받으셨는지 여쭤볼게요.</p>
             <p className="card-muted">{site.name}</p>
             <button className="btn black" onClick={() => onApplied(site.id)}>신청했어요</button>
@@ -223,22 +223,36 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
 }
 
 // ---------- 메뉴 ----------
-export function Menu({ proxy, onClose, onProxy, onReset, onMine }) {
+export function Menu({ onClose, onReset }) {
   return (
     <Card onClose={onClose}>
       <h3>메뉴</h3>
       <div className="stack">
-        {proxy ? (
-          <>
-            <button className="btn gray left" onClick={() => { onClose(); onProxy() }}>다른 분 또 찾기</button>
-            <button className="btn gray left" onClick={() => { onClose(); onMine() }}>내 화면으로</button>
-          </>
-        ) : (
-          <>
-            <button className="btn gray left" onClick={() => { onClose(); onProxy() }}>주변 분 대신 찾아주기</button>
-            <button className="btn gray left" onClick={onReset}>조건 바꾸기</button>
-          </>
-        )}
+        <button className="btn gray left" onClick={onReset}>조건 바꾸기</button>
+      </div>
+    </Card>
+  )
+}
+
+// ---------- 위치 정보 동의 ----------
+export function LocationAsk({ denied, onAgree, onClose }) {
+  return (
+    <Card onClose={onClose}>
+      <h3>{denied ? '위치 사용이 꺼져 있어요' : '위치 정보를 써도 될까요?'}</h3>
+      <p className="card-line">위치 정보 사용에 동의하지 않으면 서비스를 이용하기 어려워요.</p>
+      <ul className="loc-why">
+        <li>집에서 가까운 급식소와 직선거리를 알려드려요</li>
+        <li>걸어서·버스로 갈 수 있는 곳인지 알려드려요</li>
+      </ul>
+      <p className="card-muted">위치는 거리를 재는 데만 쓰고, 서버로 보내지 않아요.</p>
+      {denied && (
+        <p className="card-muted">
+          켜는 법: 주소창 왼쪽 자물쇠(또는 ⓘ)를 누르고 <b>위치 → 허용</b>으로 바꾼 뒤 다시 눌러 주세요.
+        </p>
+      )}
+      <div className="stack">
+        <button className="btn black" onClick={onAgree}>{denied ? '다시 해 보기' : '동의하고 내 위치 찾기'}</button>
+        <button className="btn gray" onClick={onClose}>동 이름으로 고를게요</button>
       </div>
     </Card>
   )

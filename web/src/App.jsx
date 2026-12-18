@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import MapView from './MapView'
 import Sheet from './Sheet'
 import Result from './Result'
-import { Helper, Menu, ConfirmReset, SiteCard, InfoCard, Intro } from './Overlays'
+import { Helper, Menu, ConfirmReset, SiteCard, InfoCard, Intro, LocationAsk } from './Overlays'
 import { GovPanel, GovLayer, useGov } from './Gov'
 import { Logo, SiteMarker, MarketMarker, Y, BLACK } from './icons'
 import {
@@ -140,24 +140,6 @@ export default function App() {
     setScreen('pick')
     setSnap('mid')
   }
-  const startProxy = () => {
-    resetFlow()
-    setMode('proxy')
-    setScreen('pick')
-    setSnap('mid')
-  }
-  const backToMine = () => {
-    const s = loadSaved()
-    resetFlow()
-    setMode('self')
-    if (s) {
-      setDong(s.dong); setOrigin(s.origin); setAnswers(s.answers); setStatus(s.status || 'none')
-      setApplyDate(s.applyDate || null); setApplySite(s.applySite || null); setWeek(s.week)
-      setReopened(true); setStage(9); setRevealId(0); setScreen('result')
-    } else setScreen('home')
-    setSnap('mid')
-  }
-
   const chooseOrigin = (d, xy) => {
     const [x, y] = xy
     const [lon, lat] = [APP.meta.proj.lon0 + x / APP.meta.proj.kx, APP.meta.proj.lat0 - y / APP.meta.proj.ky]
@@ -170,7 +152,9 @@ export default function App() {
 
   const onPickName = (d) => chooseOrigin(d, d.xy)
 
-  const onLocate = () => {
+  const onLocate = () => setOverlay({ type: 'loc', denied: false })
+  const locate = () => {
+    setOverlay(null)
     if (!navigator.geolocation) {
       say('이 폰에서는 위치를 못 찾아요. 지도에서 골라 주세요.')
       return
@@ -192,7 +176,11 @@ export default function App() {
         setConfirmDong({ code: d.code })
         setScreen('confirm')
       },
-      () => say('위치를 못 찾았어요. 지도를 누르거나 동 이름을 골라 주세요.'),
+      (err) => {
+        setToast(null)
+        if (err.code === 1) setOverlay({ type: 'loc', denied: true }) // 위치 사용을 허용하지 않음
+        else say('위치를 못 찾았어요. 지도를 누르거나 동 이름을 골라 주세요.')
+      },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     )
   }
@@ -331,7 +319,7 @@ export default function App() {
   let title = ''
   let sub = ''
   if (screen === 'home') {
-    title = '이번 주,\n어디서 식사하실까요?'
+    title = '오늘,\n어디서 식사하실까요?'
     sub = nick ? `${nick}님, 강서구에서 식사할 수 있는 곳을 알려드려요` : '강서구에서 식사할 수 있는 곳을 알려드려요'
   } else if (screen === 'pick') {
     title = proxy ? '그분은 어디 사세요?' : '어디 사세요?'
@@ -536,9 +524,7 @@ export default function App() {
   if (screen === 'home') {
     sheet = (
       <div className="stack">
-        <p className="q-title">누구의 식사를 찾으세요?</p>
         <button className="btn black" onClick={startSelf}>나의 식사</button>
-        <button className="btn gray" onClick={startProxy}>다른 어르신 도와드리기</button>
       </div>
     )
   } else if (screen === 'pick') {
@@ -733,13 +719,11 @@ export default function App() {
       )}
       {ov?.type === 'menu' && plan && (
         <Menu
-          proxy={proxy}
           onClose={() => setOverlay(null)}
-          onProxy={startProxy}
           onReset={() => setOverlay({ type: 'confirmReset' })}
-          onMine={backToMine}
         />
       )}
+      {ov?.type === 'loc' && <LocationAsk denied={ov.denied} onAgree={locate} onClose={() => setOverlay(null)} />}
       {ov?.type === 'confirmReset' && (
         <ConfirmReset onCancel={() => setOverlay(null)} onOk={resetConditions} />
       )}
