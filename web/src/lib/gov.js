@@ -1,4 +1,4 @@
-import { DONGS, SITES, haversine, pointInRing, unproj } from './geo'
+import { DONGS, SITES, dongAt, haversine, pointInRing, unproj } from './geo'
 
 export const BASIS = {
   recipients: { label: '수급자', unit: '명' },
@@ -24,27 +24,45 @@ export function farByDong(sites, basis) {
 }
 export const sum = (rows) => rows.reduce((a, r) => a + r.value, 0)
 
-/** 닿지 않는 곳: 기준 거리 안에 급식소가 없는 동의 사람 수. 저녁·일요일은 여는 곳이 없다 */
-export function unreachedByDong(sites, basis, radius, slot) {
-  const open = slot === 'lunch' ? sites.filter((s) => !s.days || (s.days.includes(0) && s.meals.includes(1))) : []
-  return DONGS.map((d) => {
-    const n = nearestOf(d, open)
-    const reached = n && n.d <= radius
-    return { dong: d, value: reached ? 0 : d[basis], near: n }
-  })
+/** 평균 접근 거리(m) = 수요 가중 거리 합 ÷ 사람 수 */
+export function accessOf(sites, basis) {
+  const rows = farByDong(sites, basis)
+  const people = DONGS.reduce((a, d) => a + d[basis], 0)
+  const total = sum(rows) // 명·km
+  return { rows, total, people, avg: (total * 1000) / people }
 }
 
-/** 붐비는 급식소: 동을 가장 가까운 급식소에 묶었을 때 한 곳이 맡는 사람 수 */
-export function loadBySite(sites, basis) {
-  const map = new Map(sites.map((s) => [s.id, { site: s, value: 0, dongs: [] }]))
-  for (const d of DONGS) {
-    const n = nearestOf(d, sites)
-    if (!n) continue
-    const row = map.get(n.site.id)
-    row.value += d[basis]
-    row.dongs.push(d)
-  }
-  return [...map.values()]
+/** 가장 가까운 급식소가 t 안에 있는 사람 비율(누적) */
+export const DIST_STEPS = [300, 500, 700, 1000, 1500, 2000]
+export function distShare(sites, basis) {
+  const people = DONGS.reduce((a, d) => a + d[basis], 0)
+  const near = DONGS.map((d) => ({ n: d[basis], d: nearestOf(d, sites).d }))
+  return DIST_STEPS.map((t) => ({ t, pct: (100 * near.filter((x) => x.d <= t).reduce((a, x) => a + x.n, 0)) / people }))
+}
+
+/** 2SFCA: 정원 데이터가 없어 급식소 한 곳의 공급을 1로 본다. 수급자 1만 명당 닿는 급식소 */
+export function twoStep(sites, radius) {
+  const dist = DONGS.map((d) => sites.map((s) => haversine(d.lat, d.lon, s.lat, s.lon)))
+  const R = sites.map((_, j) => {
+    const demand = DONGS.reduce((a, d, i) => a + (dist[i][j] <= radius ? d.recipients : 0), 0)
+    return demand ? 1 / demand : 0
+  })
+  const rows = DONGS.map((d, i) => ({
+    dong: d,
+    value: 1e4 * sites.reduce((a, _, j) => a + (dist[i][j] <= radius ? R[j] : 0), 0),
+    count: sites.filter((_, j) => dist[i][j] <= radius).length,
+  }))
+  const demandBySite = Object.fromEntries(sites.map((s, j) => [s.id, R[j] ? 1 / R[j] : 0]))
+  return { rows, demandBySite }
+}
+
+/** 필요·접근 사분면: 가로 = 가장 가까운 급식소 거리, 세로 = 수급률 */
+export function quadrant(sites) {
+  const pts = DONGS.map((d) => ({ dong: d, x: nearestOf(d, sites).d, y: (100 * d.recipients) / d.pop }))
+  const xs = pts.map((p) => p.x).sort((a, b) => a - b)
+  const xMid = (xs[9] + xs[10]) / 2 // 20개 동 중앙값
+  const yAvg = (100 * DONGS.reduce((a, d) => a + d.recipients, 0)) / DONGS.reduce((a, d) => a + d.pop, 0)
+  return { pts: pts.map((p) => ({ ...p, hot: p.x > xMid && p.y > yAvg })), xMid, yAvg }
 }
 
 // ---------- 놓아 보기: 130m 간격 후보 ----------
@@ -88,6 +106,21 @@ export function bestSpot(baseSites, basis, taken = []) {
     if (!best || total < best.total) best = { xy: c.xy, total }
   }
   return best
+}
+
+/** 가장 좋은 자리를 하나씩 더 놓을 때 평균 접근 거리 (0곳 ~ n곳) */
+export function addCurve(baseSites, basis, n = 5) {
+  const out = [{ k: 0, avg: accessOf(baseSites, basis).avg, dong: null, xy: null }]
+  let sites = baseSites
+  const taken = []
+  for (let k = 1; k <= n; k++) {
+    const b = bestSpot(sites, basis, taken)
+    if (!b) break
+    taken.push(b.xy)
+    sites = [...sites, pinSite(b.xy, k - 1)]
+    out.push({ k, avg: accessOf(sites, basis).avg, dong: dongAt(b.xy[0], b.xy[1]), xy: b.xy })
+  }
+  return out
 }
 
 export const ORIGINAL_SITES = SITES

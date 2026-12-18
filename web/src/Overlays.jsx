@@ -287,7 +287,6 @@ export function Intro({ onStart }) {
       <div className="intro-mid">
         <Logo size={96} />
         <h1>든든한끼</h1>
-        <p>강서구에서 식사할 수 있는 곳을 알려드려요</p>
       </div>
       <form className="intro-foot" onSubmit={start}>
         <label className="fld">

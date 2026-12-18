@@ -378,3 +378,47 @@ td.up { color: var(--orange) !important; font-weight: 800; }
 .dish-art svg { width: 100%; height: auto; display: block; }
 .dish-art figcaption { font-size: 12px; color: var(--g3); margin-top: 4px; }
 .post-acts { display: flex; gap: 16px; }
+/* ---------- 구청: 업무용 도구 느낌 ---------- */
+.gov-panel { gap: 14px; }
+.g-top { display: flex; flex-direction: column; gap: 8px; }
+.seg-w { display: inline-flex; background: var(--g1); border-radius: 6px; padding: 2px; gap: 2px; align-self: flex-start; }
+.seg-w button { padding: 5px 12px; border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--g4); line-height: 1.3; white-space: nowrap; }
+.seg-w button.on { background: #fff; color: var(--black); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 700; }
+.g-top .seg-w:first-child button { font-size: 14.5px; padding: 6px 16px; }
+.g-btn { min-height: 34px; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; background: var(--g1); color: var(--black); border: 1px solid var(--g2); }
+.g-btn:hover { background: var(--g2); }
+.g-btn.dark { background: var(--black); color: #fff; border-color: var(--black); }
+.g-btn.hl { background: var(--y-light); border-color: var(--y); }
+.g-btn:disabled { opacity: .45; cursor: default; }
+.gov-panel .row-btns > .g-btn { flex: 0 0 auto; }
+.gov-panel .kpis { gap: 8px; }
+.gov-panel .kpi { border-radius: 8px; border: 1px solid var(--g2); background: #fff; padding: 10px 12px; position: relative; overflow: hidden; }
+.gov-panel .kpi.on { border: 1px solid var(--black); box-shadow: inset 0 0 0 1px var(--black); }
+.gov-panel .kpi.has-sample { padding-top: 30px; }
+.kpi-band { position: absolute; top: 0; left: 0; right: 0; background: var(--g2); color: var(--g4); font-size: 11px; font-weight: 700; padding: 3px 10px; }
+.kpi-cap { font-size: 12px; font-weight: 700; color: var(--black); }
+.kpi.big { border-radius: 8px; border: 1px solid var(--g2); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.kpi.big .kpi-num { font-size: 28px; }
+.kpi.big .arrow { color: var(--g3); font-weight: 600; margin: 0 4px; }
+.kpi.big .kpi-num small { font-size: 13px; color: var(--g4); margin-left: 8px; }
+.kpi.big .kpi-num small.up { color: var(--orange); }
+.g-note { font-size: 13px; color: var(--g4); line-height: 1.5; }
+.legend-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-sec { border-top: 1px solid var(--g2); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.g-sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.g-sec-head h4 { font-size: 16px; font-weight: 800; }
+.g-sec-head p { font-size: 12.5px; color: var(--g4); line-height: 1.5; margin-top: 2px; }
+.chart { width: 100%; height: auto; display: block; font-family: inherit; }
+.chart .bar-g:hover > path, .chart .bar-g:hover > rect:not([fill="transparent"]) { opacity: .8; }
+.table-scroll { overflow-x: auto; margin: 0 -4px; }
+table.rank.wide { font-size: 13px; min-width: 760px; }
+table.rank th.sortable { cursor: pointer; user-select: none; }
+table.rank th.sortable:hover { color: var(--black); }
+table.rank th.on { color: var(--black); }
+table.rank td.l { text-align: left; }
+table.rank.wide td:first-child { width: auto; color: var(--black); }
+.g-sources { border-top: 1px solid var(--g2); padding-top: 12px; }
+.g-sources ul { margin: 4px 0 0 16px; font-size: 12.5px; color: var(--g4); line-height: 1.7; }
+.gov-panel .gov-card { border-radius: 8px; }
+.g-btn { white-space: nowrap; }
+.q-label { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
