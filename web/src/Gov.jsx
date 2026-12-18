@@ -17,7 +17,8 @@ const n0 = (v) => Math.round(v).toLocaleString('ko-KR')
 
 export function useGov(active) {
   const [tab, setTab] = useState('status')
-  const [metric, setMetric] = useState('far')
+  const [metricSel, setMetric] = useState('far')
+  const metric = metricSel
   const [basis, setBasis] = useState('recipients')
   const [radius, setRadius] = useState(700)
   const [slot, setSlot] = useState('lunch')
@@ -43,8 +44,9 @@ export function useGov(active) {
   const pinSites = useMemo(() => pins.map((p, i) => pinSite(p, i)), [pins])
   const sites = useMemo(() => [...baseSites, ...pinSites], [baseSites, pinSites])
 
-  // 동별 값 (지도 색칠과 막대)
+  // 동별 값 (지도 색칠과 막대). 놓아 보기에서는 '먼 곳' 기준으로 칠한다
   const view = useMemo(() => {
+    const metric = tab === 'place' ? 'far' : metricSel
     if (metric === 'far') {
       const rows = farByDong(sites, basis)
       return { rows, total: sum(rows), unit: '명·km' }
@@ -69,7 +71,7 @@ export function useGov(active) {
     const realTotal = Object.values(real).reduce((a, b) => a + b, 0)
     const sampleTotal = Object.values(sample).reduce((a, b) => a + b, 0)
     return { rows, total: sum(rows), unit: '건', realTotal, sampleTotal, kind }
-  }, [metric, sites, basis, radius, slot, stats])
+  }, [tab, metricSel, sites, basis, radius, slot, stats])
 
   const ranked = useMemo(() => [...view.rows].sort((a, b) => b.value - a.value), [view])
   const shade = useMemo(() => {
@@ -114,16 +116,21 @@ export function useGov(active) {
       setPins([...pins, [x, y]])
       return
     }
-    setSelSite(null)
     if (!d) {
+      setSelSite(null)
       setSelDong(null)
       return
     }
-    if (comparing && selDong && d.code !== selDong) {
-      setCmpDong(d.code)
+    pickDong(d.code)
+  }
+
+  const pickDong = (code) => {
+    setSelSite(null)
+    if (comparing && selDong && code !== selDong) {
+      setCmpDong(code)
       setComparing(false)
     } else {
-      setSelDong(d.code)
+      setSelDong(code)
       setCmpDong(null)
     }
   }
@@ -155,7 +162,7 @@ export function useGov(active) {
   return {
     tab, setTab, metric, setMetric, basis, setBasis, radius, setRadius, slot, setSlot,
     removed, setRemoved, pins, setPins, selDong, setSelDong, cmpDong, setCmpDong, comparing, setComparing,
-    selSite, setSelSite, stats, statsErr, view, ranked, shade, place, sites, onMapClick, onSiteClick, findBest, busy,
+    selSite, setSelSite, pickDong, stats, statsErr, view, ranked, shade, place, sites, onMapClick, onSiteClick, findBest, busy,
   }
 }
 
@@ -177,7 +184,7 @@ export function GovLayer({ gov, s, paths }) {
       {[...hi].map((c) => (
         <path key={'h' + c} d={paths[c]} fill="none" stroke={BLACK} strokeWidth={2.5 * s} pointerEvents="none" />
       ))}
-      {s < 9 &&
+      {s < 30 &&
         DONGS.map((d) => (
           <text key={d.code + 't'} x={d.xy[0]} y={d.xy[1]} fontSize={12 * s} className="dong-label" textAnchor="middle" dominantBaseline="middle" pointerEvents="none">
             {d.name}
@@ -261,25 +268,26 @@ function DongFacts({ code, gov }) {
 export function GovPanel({ gov }) {
   const g = gov
   const v = g.view
-  const metricLabel = Object.fromEntries(METRICS)[g.metric]
-  const isRecord = !!RECORD_KIND[g.metric]
+  const metric = g.tab === 'place' ? 'far' : g.metric
+  const metricLabel = Object.fromEntries(METRICS)[metric]
+  const isRecord = !!RECORD_KIND[metric]
 
   let big = null
   let explain = ''
   let items = []
-  if (g.metric === 'crowded') {
+  if (metric === 'crowded') {
     big = v.top ? `${n0(v.top.value)}명` : '-'
     explain = `가장 많이 맡는 곳: ${v.top?.site.name}. 동마다 가장 가까운 급식소에 묶어서 센 ${BASIS[g.basis].label} 수예요.`
     items = v.load.slice(0, 5).map((l) => ({ key: l.site.id, name: l.site.name.replace('종합사회복지관', '복지관'), value: l.value, onClick: () => g.onSiteClick(l.site) }))
   } else {
     big = `${n0(v.total)}${v.unit}`
-    if (g.metric === 'far') explain = `동마다 ${BASIS[g.basis].label} 수 × 동 중심점에서 가장 가까운 급식소까지 직선 km를 더했어요.`
-    if (g.metric === 'unreached')
+    if (metric === 'far') explain = `동마다 ${BASIS[g.basis].label} 수 × 동 중심점에서 가장 가까운 급식소까지 직선 km를 더했어요.`
+    if (metric === 'unreached')
       explain = g.slot === 'lunch'
         ? `직선 ${fmtDist(g.radius)} 안에 급식소가 없는 동 ${v.count}곳의 ${BASIS[g.basis].label} 수예요.`
         : `저녁과 일요일엔 강서구 급식소가 모두 쉬어요. 20개 동 전부 닿지 않아요.`
     if (isRecord) explain = `앱에 쌓인 '${v.kind}' 기록을 동별로 셌어요. 누군지는 받지 않아요.`
-    items = g.ranked.slice(0, 5).map((r) => ({ key: r.dong.code, name: r.dong.name, value: r.value, onClick: () => { g.setSelSite(null); g.setSelDong(r.dong.code); g.setCmpDong(null) } }))
+    items = g.ranked.slice(0, 5).map((r) => ({ key: r.dong.code, name: r.dong.name, value: r.value, onClick: () => g.pickDong(r.dong.code) }))
   }
 
   const site = g.selSite ? SITES.find((s) => s.id === g.selSite) : null
@@ -322,7 +330,7 @@ export function GovPanel({ gov }) {
             )}
           </div>
 
-          <Bars items={items} unit={g.metric === 'crowded' || v.unit === '명' ? '명' : v.unit === '건' ? '건' : ''} />
+          <Bars items={items} unit={metric === 'crowded' ? '명' : v.unit} />
 
           {g.selDong && (
             <div className="gov-card">
@@ -383,7 +391,7 @@ export function GovPanel({ gov }) {
             </button>
             <button className="btn gray" disabled={!g.pins.length && !g.removed.length} onClick={() => { g.setPins([]); g.setRemoved([]) }}>모두 지우기</button>
           </div>
-          <p className="tiny">가장 좋은 자리는 강서구 안을 130m 간격으로 훑어 합이 가장 많이 줄어드는 곳이에요. 누를 때마다 그다음으로 좋은 자리를 놓아요.</p>
+          <p className="tiny">가장 좋은 자리는 강서구 안을 130m 간격으로 훑어 합이 가장 많이 줄어드는 곳이에요. 누를 때마다 그다음으로 좋은 자리를 놓아요. 거리는 동 중심점에서 잰 직선거리라 동 가운데 쪽이 유리하게 나와요.</p>
         </>
       )}
     </div>

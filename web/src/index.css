@@ -58,7 +58,7 @@ p { margin: 0; }
 /* ---------- 머리 ---------- */
 .head {
   position: absolute; top: 0; left: 0; right: 0; padding: 18px 20px 10px; pointer-events: none;
-  background: linear-gradient(var(--bg) 0%, rgba(233,235,238,.85) 65%, rgba(233,235,238,0) 100%);
+  background: linear-gradient(var(--bg) 0%, rgba(233,235,238,.94) 72%, rgba(233,235,238,0) 100%);
   z-index: 5;
 }
 .head-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
@@ -132,7 +132,7 @@ p { margin: 0; }
 .reveal-wait { height: 4px; }
 
 .toast {
-  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 50; width: max-content; max-width: 86%;
+  position: absolute; left: 50%; top: 150px; transform: translateX(-50%); z-index: 50; width: max-content; max-width: 86%;
   background: rgba(17,20,24,.92); color: #fff; padding: 15px 20px; border-radius: 18px; font-size: 16px; font-weight: 600;
   text-align: center; line-height: 1.45; animation: fade .25s ease both; pointer-events: none;
 }
@@ -211,6 +211,7 @@ p { margin: 0; }
 .info-block { background: var(--g1); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .info-block .btn { margin-top: 6px; }
 .gov .card-wrap { left: auto; width: 430px; }
+@media (min-width: 900px) { .gov .head { right: 430px; } .gov .head-btns { margin-right: 0; } }
 
 /* ---------- 신청 도우미 ---------- */
 .full { position: absolute; inset: 0; z-index: 40; background: #fff; display: flex; flex-direction: column; animation: up .3s cubic-bezier(.2,.8,.2,1) both; touch-action: pan-y; }
@@ -251,6 +252,8 @@ p { margin: 0; }
 .facts-name { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
 .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 15px; }
 .facts dt { color: var(--g4); }
-.facts dd { margin: 0; font-weight: 700; text-align: right; }
+.facts dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.compare .facts dl { grid-template-columns: 1fr; gap: 0; }
+.compare .facts dd { text-align: left; margin-bottom: 6px; }
 .pin-list p { font-size: 15px; margin: 4px 0; }
 .pin-no { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 13px; font-weight: 800; align-items: center; justify-content: center; margin-right: 4px; }

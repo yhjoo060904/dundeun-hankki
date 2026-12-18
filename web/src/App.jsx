@@ -95,7 +95,9 @@ export default function App() {
       const b = DONG_BBOX[dong]
       const pts = [[b[0], b[1]], [b[2], b[3]]]
       if (origin) pts.push([origin.x, origin.y])
-      return { key: 'dong' + dong + (origin ? origin.x : ''), bbox: bboxOfPoints(pts, 120) }
+      // 답을 누를 때마다 지도가 조금씩 물러나 결과 장면으로 이어진다
+      const step = screen === 'q' ? Object.keys(answers).length : 0
+      return { key: 'dong' + dong + (origin ? origin.x : '') + '-' + step, bbox: bboxOfPoints(pts, 120 + step * 220), dur: step ? 700 : 900 }
     }
     if ((screen === 'reveal' || screen === 'result') && plan && origin) {
       const r = plan.travel.radius
@@ -103,7 +105,7 @@ export default function App() {
       return { key: 'res' + origin.x + origin.y + r, bbox: bboxOfPoints(pts, r > 1000 ? 260 : 160) }
     }
     return { key: 'gs', bbox: GANGSEO_BBOX }
-  }, [screen, dong, origin, plan, focus])
+  }, [screen, dong, origin, plan, focus, answers])
 
   const insets = useMemo(() => {
     if (screen === 'gov' && wide) return { top: 90, bottom: 16, left: 16, right: 440 }
@@ -503,10 +505,17 @@ export default function App() {
             ) : null,
           )}
 
+        {/* 출발점 */}
+        {origin && screen !== 'home' && screen !== 'pick' && screen !== 'gov' && !(screen === 'confirm' && confirmDong?.outside) && (
+          <g transform={`translate(${origin.x} ${origin.y}) scale(${s})`} pointerEvents="none">
+            <circle r={13} fill="#fff" />
+            <circle r={9} fill={BLACK} />
+          </g>
+        )}
         {/* 가장 가까운 곳 거리: 선 가운데 */}
         {inResult && stage >= 5 && (
           <g
-            transform={`translate(${(origin.x + top3[0].xy[0]) / 2} ${(origin.y + top3[0].xy[1]) / 2}) scale(${s})`}
+            transform={`translate(${origin.x + (top3[0].xy[0] - origin.x) * 0.55} ${origin.y + (top3[0].xy[1] - origin.y) * 0.55}) scale(${s}) translate(0 -16)`}
             className="pop-in"
             pointerEvents="none"
           >
@@ -517,13 +526,6 @@ export default function App() {
           </g>
         )}
 
-        {/* 출발점 */}
-        {origin && screen !== 'home' && screen !== 'pick' && screen !== 'gov' && !(screen === 'confirm' && confirmDong?.outside) && (
-          <g transform={`translate(${origin.x} ${origin.y}) scale(${s})`} pointerEvents="none">
-            <circle r={13} fill="#fff" />
-            <circle r={9} fill={BLACK} />
-          </g>
-        )}
       </>
     )
   }
