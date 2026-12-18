@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Bowl, BowlGlyph } from './icons'
-import { MARKETS, fmtDist, SITE_BY_ID } from './lib/geo'
+import { fmtDist, SITE_BY_ID } from './lib/geo'
 import {
   DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, emptyReason, lightReason, priorityLine, siteWhen, todayIdx,
 } from './lib/rules'
@@ -38,6 +38,9 @@ export default function Result(props) {
   } = props
   const [cell, setCell] = useState(null)
   const [checkOpen, setCheckOpen] = useState(false)
+  const [slide, setSlide] = useState(0)
+  const [weekSeen, setWeekSeen] = useState(false)
+  const slidesRef = useRef(null)
   const today = todayIdx()
   const cur = currentMeal()
   const receiving = status === 'receiving'
@@ -101,7 +104,7 @@ export default function Result(props) {
       const k = `${day}-${meal}`
       const past = day < today || (day === today && meal < cur)
       const now = day === today && meal === cur
-      row.push({ day, meal, kind, k, past, now, delay: inPlan && animate ? 120 + order++ * 110 : null })
+      row.push({ day, meal, kind, k, past, now, delay: inPlan && animate && weekSeen ? 120 + order++ * 110 : null })
     }
     cells.push(row)
   }
@@ -293,38 +296,10 @@ export default function Result(props) {
     </section>
   )
 
-  return (
-    <div className="result">
-      {ask && (
-        <section className="ask">
-          <p>{ask.q}</p>
-          <div className="row-btns wrap">
-            {ask.a.map(([label, fn]) => (
-              <button key={label} className="btn sm black" onClick={() => { fn(); setAskDone(true) }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="summary">
-        <div className="big-line">
-          <span className="of">일주일 21끼 중</span>
-          <span className="num">{plan.meals}</span>
-          <span className="of">끼</span>
-          {plan.pill && status !== 'receiving' && <span className="pill-y">{plan.pill}</span>}
-        </div>
-        {statusPill && <span className="pill-b">{statusPill}</span>}
-        <p className="why">{plan.why}</p>
-      </section>
-
-      {whatNow}
-      {plan.meals > 0 && table}
-      {extraBox}
-
-      <section className="near">
-        <p className="label">가까운 급식소 · 가서 먹어요</p>
+  const nearSection = (
+    <>
+      <p className="label">가까운 급식소 · 가서 먹어요</p>
+      <div className="near">
         {plan.near3.map((s) => (
           <button key={s.id} className="site-row" onClick={() => openSite(s)}>
             <span className="ico"><BowlGlyph /></span>
@@ -335,10 +310,15 @@ export default function Result(props) {
             <span className="see">보기</span>
           </button>
         ))}
-      </section>
+      </div>
+      <p className="tiny">거리는 모두 출발점에서 잰 직선거리예요.</p>
+    </>
+  )
 
+  const applySection = (
+    <>
+      <p className="label">신청하기</p>
       <p className="priority">{priorityLine(answers)}</p>
-
       <div className="stack">
         {plan.meals > 0 && (
           <button className="btn black" onClick={openHelper}>신청 도우미</button>
@@ -359,18 +339,84 @@ export default function Result(props) {
           </>
         )}
       </div>
+      {extraBox}
+    </>
+  )
 
-      {plan.meals === 0 && (
-        <>
-          <p className="label mt">이번 주 끼니</p>
-          {table}
-        </>
-      )}
+  const weekSection = (
+    <>
+      <p className="label">이번 주 끼니</p>
+      {table}
+      <p className="foot">급식소 정보: 전국무료급식소표준데이터(2026-02-06). 정원과 대기는 공공데이터에 없어요.</p>
+    </>
+  )
 
-      <p className="foot">
-        거리는 모두 출발점에서 잰 직선거리예요. 급식소 정보: 전국무료급식소표준데이터(2026-02-06). 정원과 대기는 공공데이터에 없어요.
-        {MARKETS.length ? '' : ''}
-      </p>
+  const slides = []
+  if (plan.meals === 0) slides.push({ key: 'now', label: '할 수 있는 것', body: whatNow })
+  slides.push({ key: 'near', label: '가까운 급식소', body: nearSection })
+  slides.push({ key: 'apply', label: '신청', body: applySection })
+  slides.push({ key: 'week', label: '이번 주 끼니표', body: weekSection })
+
+  const go = (i) => {
+    const el = slidesRef.current
+    const target = el?.children[i]
+    if (el && target) el.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
+  }
+  const onSlidesScroll = (e) => {
+    const el = e.currentTarget
+    let i = 0
+    for (let k = 0; k < el.children.length; k++) if (el.children[k].offsetTop - 4 <= el.scrollTop) i = k
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4) i = el.children.length - 1
+    if (i !== slide) setSlide(i)
+    if (slides[i].key === 'week' && !weekSeen) setWeekSeen(true)
+  }
+
+  return (
+    <div className="result fill">
+      <div className="result-top">
+        {ask && (
+          <section className="ask">
+            <p>{ask.q}</p>
+            <div className="row-btns wrap">
+              {ask.a.map(([label, fn]) => (
+                <button key={label} className="btn sm black" onClick={() => { fn(); setAskDone(true) }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="summary">
+          <div className="big-line">
+            <span className="of">일주일 21끼 중</span>
+            <span className="num">{plan.meals}</span>
+            <span className="of">끼</span>
+            {plan.pill && status !== 'receiving' && <span className="pill-y">{plan.pill}</span>}
+          </div>
+          {statusPill && <span className="pill-b">{statusPill}</span>}
+          <p className="why">{plan.why}</p>
+        </section>
+      </div>
+
+      <div className="slides-wrap">
+        <div className="slides" ref={slidesRef} onScroll={onSlidesScroll}>
+          {slides.map((sl, i) => (
+            <section key={sl.key} className="slide">
+              {sl.body}
+              {i < slides.length - 1 && (
+                <button className="next-hint" onClick={() => go(i + 1)}>
+                  아래로 넘기면 {slides[i + 1].label} ↓
+                </button>
+              )}
+            </section>
+          ))}
+        </div>
+        <nav className="slide-dots" aria-label="결과 넘기기">
+          {slides.map((sl, i) => (
+            <button key={sl.key} className={i === slide ? 'on' : ''} onClick={() => go(i)} aria-label={sl.label} />
+          ))}
+        </nav>
+      </div>
     </div>
   )
 }

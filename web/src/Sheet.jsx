@@ -7,7 +7,7 @@ const MIN_H = 44 // 접힌 높이: 손잡이만
  * 아래에서 올라오는 흰 창. 손잡이를 위로 끌면 90%, 아래로 끌면 기본 크기, 한 번 더 끌면 접힘.
  * snap: 'min' | 'mid' | 'max'
  */
-export default function Sheet({ snap, onSnap, onHeight, children, maxMid = 0.62, contentKey, wide }) {
+export default function Sheet({ snap, onSnap, onHeight, children, maxMid = 0.62, contentKey, wide, fill }) {
   const innerRef = useRef(null)
   const scrollRef = useRef(null)
   const [contentH, setContentH] = useState(0)
@@ -31,7 +31,7 @@ export default function Sheet({ snap, onSnap, onHeight, children, maxMid = 0.62,
     if (scrollRef.current) scrollRef.current.scrollTop = 0
   }, [contentKey])
 
-  const midH = Math.min(contentH + HANDLE + 8, vh * maxMid)
+  const midH = fill ? vh * maxMid : Math.min(contentH + HANDLE + 8, vh * maxMid)
   const maxH = Math.max(midH, vh * 0.9)
   const snapH = snap === 'min' ? MIN_H : snap === 'max' ? maxH : midH
   const h = drag ?? snapH
@@ -81,8 +81,8 @@ export default function Sheet({ snap, onSnap, onHeight, children, maxMid = 0.62,
       <div className="sheet-handle" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <span />
       </div>
-      <div className="sheet-scroll" ref={scrollRef} style={{ overflowY: snap === 'min' && drag == null ? 'hidden' : 'auto' }}>
-        <div ref={innerRef} className="sheet-inner">
+      <div className="sheet-scroll" ref={scrollRef} style={{ overflowY: fill || (snap === 'min' && drag == null) ? 'hidden' : 'auto' }}>
+        <div ref={innerRef} className={'sheet-inner' + (fill ? ' fill' : '')}>
           {children}
         </div>
       </div>

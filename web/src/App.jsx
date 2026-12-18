@@ -108,7 +108,7 @@ export default function App() {
   }, [screen, dong, origin, plan, focus, answers])
 
   const insets = useMemo(() => {
-    if (screen === 'gov' && wide) return { top: 90, bottom: 16, left: 16, right: 440 }
+    if (screen === 'gov' && wide) return { top: 120, bottom: 16, left: 16, right: 536 }
     return { top: headH + 8, bottom: sheetH + 12, left: 12, right: 12 }
   }, [screen, wide, headH, sheetH])
 
@@ -330,8 +330,8 @@ export default function App() {
   let title = ''
   let sub = ''
   if (screen === 'home') {
-    title = '이번 주 밥,\n어디서 받을까요?'
-    sub = '강서구에서 받을 수 있는 끼니를 찾아요'
+    title = '이번 주,\n어디서 식사하실까요?'
+    sub = '강서구에서 식사할 수 있는 곳을 알려드려요'
   } else if (screen === 'pick') {
     title = proxy ? '그분은 어디 사세요?' : '어디 사세요?'
     sub = proxy ? '대신 찾은 결과는 이 폰에 저장하지 않아요' : '지도에서 집 위치를 눌러요'
@@ -535,8 +535,9 @@ export default function App() {
   if (screen === 'home') {
     sheet = (
       <div className="stack">
-        <button className="btn black" onClick={startSelf}>내 밥 찾기</button>
-        <button className="btn gray" onClick={startProxy}>다른 분 밥 찾아드리기</button>
+        <p className="q-title">누구의 식사를 찾으세요?</p>
+        <button className="btn black" onClick={startSelf}>나의 식사</button>
+        <button className="btn gray" onClick={startProxy}>다른 어르신 도와드리기</button>
       </div>
     )
   } else if (screen === 'pick') {
@@ -658,7 +659,7 @@ export default function App() {
       {moved && screen !== 'reveal' && (
         <button
           className="recenter"
-          style={screen === 'gov' && wide ? { bottom: 24, right: 460 } : { bottom: sheetH + 14 }}
+          style={screen === 'gov' && wide ? { bottom: 24, left: 'calc((100% - 520px) / 2)' } : { bottom: sheetH + 14 }}
           onClick={() => {
             mapApi.current?.recenter()
           }}
@@ -673,7 +674,8 @@ export default function App() {
         onHeight={setSheetH}
         contentKey={screen + (nextQuestion(answers) || '')}
         wide={screen === 'gov' && wide}
-        maxMid={screen === 'result' ? 0.58 : 0.62}
+        maxMid={screen === 'result' ? 0.6 : 0.62}
+        fill={screen === 'result' && !!plan}
       >
         {sheet}
       </Sheet>

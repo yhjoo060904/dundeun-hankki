@@ -64,7 +64,7 @@ export const SEOUL_BBOX = bboxOfRings(GUS.flatMap((g) => g.rings))
 
 export function fmtDist(m) {
   if (m < 1000) return `${Math.round(m)}m`
-  return `${(m / 1000).toFixed(1).replace(/\.0$/, '')}km`
+  return `${(m / 1000).toFixed(1)}km`
 }
 
 /** 출발점에서 급식소까지 직선거리 순서 */

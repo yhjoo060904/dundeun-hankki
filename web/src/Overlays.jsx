@@ -139,9 +139,8 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
   return (
     <div className="full">
       <div className="full-head">
-        <button className="link" onClick={step === 0 ? onClose : () => setStep(step - 1)}>{step === 0 ? '닫기' : '이전'}</button>
-        <span>신청 도우미 {step + 1}/3</span>
-        <button className="link" onClick={onClose}>✕</button>
+        <span className="full-title">신청 도우미 {step + 1}/3</span>
+        <button className="full-x" onClick={onClose} aria-label="닫기">✕</button>
       </div>
       <div className="steps">
         {steps.map((t, i) => (

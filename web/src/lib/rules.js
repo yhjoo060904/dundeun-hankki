@@ -38,6 +38,7 @@ export const QUESTIONS = {
   age: {
     self: '연세가 어떻게 되세요?',
     proxy: '그분 연세는요?',
+    hint: '나이에 따라 이용할 수 있는 곳이 달라서 여쭤봐요',
     options: [
       { v: 'a65', self: '65세 이상', proxy: '65세 이상' },
       { v: 'a60', self: '60~64세', proxy: '60~64세' },
