@@ -23,6 +23,52 @@ export function save(s) {
 }
 export function clearSaved() {
   localStorage.removeItem(KEY)
+  localStorage.removeItem(DIARY)
+}
+
+// ---------- 식단표: 오늘 하루치만 이 폰에 저장 (사진·식단·코멘트는 서버로 안 보낸다) ----------
+const DIARY = 'dundun.diary'
+export function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+export function loadDiary() {
+  try {
+    const s = JSON.parse(localStorage.getItem(DIARY))
+    if (s && s.date === todayKey()) return s
+  } catch {
+    /* 없으면 새로 */
+  }
+  return { date: todayKey(), meals: {} } // 날이 바뀌면 지난 기록은 버린다
+}
+/** 저장 못 하면(사진이 너무 크면) false */
+export function saveDiary(d) {
+  try {
+    localStorage.setItem(DIARY, JSON.stringify(d))
+    return true
+  } catch {
+    return false
+  }
+}
+/** 사진을 긴 변 640px JPEG로 줄인다 */
+export function shrinkPhoto(file, max = 640) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * k)
+      c.height = Math.round(img.height * k)
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(url)
+      resolve(c.toDataURL('image/jpeg', 0.72))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('사진을 못 읽었어요'))
+    }
+    img.src = url
+  })
 }
 export function emptyWeek() {
   return { key: weekStartKey(), marks: {}, needs: {} }

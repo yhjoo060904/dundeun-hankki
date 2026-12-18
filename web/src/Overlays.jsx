@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { JUSTDREAM, MARKETS, SITE_BY_ID, DONG_BY_CODE, fmtDist, haversine } from './lib/geo'
-import { applySentence, daysText, distLabel, siteWhen, answerChips } from './lib/rules'
+import { DELIVERY_OFFICE, JUSTDREAM, MARKETS, SITE_BY_ID, DONG_BY_CODE, fmtDist, haversine } from './lib/geo'
+import { applySentence, daysText, distLabel, siteWhen } from './lib/rules'
 import { sendRecord } from './lib/store'
 
 const kakao = (name, lat, lon) => `https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lon}`
@@ -130,9 +130,10 @@ export function InfoCard({ kind, origin, dong, onClose }) {
 // ---------- 신청 도우미 (화면 전체) ----------
 export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, onApplied }) {
   const [step, setStep] = useState(0)
-  const [siteId, setSiteId] = useState(initialSite && plan.near3.some((s) => s.id === initialSite) ? initialSite : plan.nearest.id)
-  const site = plan.near3.find((s) => s.id === siteId) || plan.nearest
-  const others = plan.near3.filter((s) => s.id !== site.id)
+  const pool = plan.kind === 'delivery' ? plan.deliv3 : plan.near3 // 배달이면 식사배달 하는 기관
+  const [siteId, setSiteId] = useState(initialSite && pool.some((s) => s.id === initialSite) ? initialSite : pool[0].id)
+  const site = pool.find((s) => s.id === siteId) || pool[0]
+  const others = pool.filter((s) => s.id !== site.id)
   const lines = applySentence(answers, dongName, plan, proxy)
   const steps = ['어디에 거나', '뭐라고 하나', '신청한 다음']
 
@@ -156,10 +157,15 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
             <h2>어디에 거나</h2>
             <div className="info-block">
               <p className="big-name">{site.name}</p>
-              <p className="card-muted">직선 {fmtDist(site.dist)} · {site.label} · {siteWhen(site)}</p>
+              <p className="card-muted">
+                {plan.kind === 'delivery' ? `식사배달 하는 곳 · 직선 ${fmtDist(site.dist)}` : `직선 ${fmtDist(site.dist)} · ${site.label} · ${siteWhen(site)}`}
+              </p>
               {site.phone && <a className="btn black" href={`tel:${site.phone}`}>전화 걸기 {site.phone}</a>}
             </div>
             <p className="note">사는 동에 따라 기관이 정해질 수 있어요. 먼저 전화로 물어보세요.</p>
+            {plan.kind === 'delivery' && (
+              <p className="note">어느 기관인지 모르면 {DELIVERY_OFFICE.name}({DELIVERY_OFFICE.phone})에 물어보세요.</p>
+            )}
             <p className="label">다른 곳으로 바꾸기</p>
             <div className="stack tight">
               {others.map((o) => (
@@ -211,20 +217,11 @@ export function Helper({ plan, answers, dongName, proxy, initialSite, onClose, o
 }
 
 // ---------- 메뉴 ----------
-export function Menu({ proxy, plan, answers, dongName, onClose, onProxy, onReset, onMine }) {
-  const s = plan.nearest
-  const text = [
-    `[든든한끼] ${dongName} · ${answerChips(answers)}`,
-    `일주일 21끼 중 ${plan.meals}끼${plan.pill ? ` (${plan.pill})` : ''}`,
-    `가장 가까운 급식소: ${s.name} 직선 ${fmtDist(s.dist)}, ${siteWhen(s)} ${s.open}~${s.close}${s.phone ? `, ${s.phone}` : ''}`,
-    '신청하면 조사 후 선정되고, 기다릴 수 있어요.',
-  ].join('\n')
-  const sms = `sms:?&body=${encodeURIComponent(text)}`
+export function Menu({ proxy, onClose, onProxy, onReset, onMine }) {
   return (
     <Card onClose={onClose}>
       <h3>메뉴</h3>
       <div className="stack">
-        <a className="btn gray left" href={sms} onClick={onClose}>{proxy ? '어르신께 문자로 보내기' : '문자로 보내기'}</a>
         {proxy ? (
           <>
             <button className="btn gray left" onClick={() => { onClose(); onProxy() }}>다른 분 또 찾기</button>
@@ -245,7 +242,7 @@ export function ConfirmReset({ onCancel, onOk }) {
   return (
     <Card onClose={onCancel}>
       <h3>조건을 바꿀까요?</h3>
-      <p className="card-line">신청 기록과 이번 주 끼니 기록이 지워져요.</p>
+      <p className="card-line">신청 기록과 오늘 식단표가 지워져요.</p>
       <div className="stack">
         <button className="btn black" onClick={onOk}>네, 바꿀게요</button>
         <button className="btn gray" onClick={onCancel}>아니요</button>

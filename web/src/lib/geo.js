@@ -2,6 +2,7 @@ import APP from '../data/app.json'
 
 export { APP }
 export const { dongs: DONGS, sites: SITES, markets: MARKETS, justdream: JUSTDREAM, gus: GUS } = APP
+export const DELIVERY_OFFICE = APP.delivery_office
 export const DONG_BY_CODE = Object.fromEntries(DONGS.map((d) => [d.code, d]))
 export const SITE_BY_ID = Object.fromEntries(SITES.map((s) => [s.id, s]))
 

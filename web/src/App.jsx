@@ -611,7 +611,7 @@ export default function App() {
         reopened={reopened && !proxy}
         askDone={askDone}
         setAskDone={setAskDone}
-        animate={!!revealId}
+        setSnap={setSnap}
         openSite={openSite}
         openInfo={openInfo}
         openHelper={() => setOverlay({ type: 'helper' })}
@@ -674,8 +674,7 @@ export default function App() {
         onHeight={setSheetH}
         contentKey={screen + (nextQuestion(answers) || '')}
         wide={screen === 'gov' && wide}
-        maxMid={screen === 'result' ? 0.6 : 0.62}
-        fill={screen === 'result' && !!plan}
+        maxMid={0.62}
       >
         {sheet}
       </Sheet>
@@ -720,9 +719,6 @@ export default function App() {
       {ov?.type === 'menu' && plan && (
         <Menu
           proxy={proxy}
-          plan={plan}
-          answers={answers}
-          dongName={dongName}
           onClose={() => setOverlay(null)}
           onProxy={startProxy}
           onReset={() => setOverlay({ type: 'confirmReset' })}

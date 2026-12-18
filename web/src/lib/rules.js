@@ -123,6 +123,8 @@ export function distLabel(d, a) {
 export function computePlan(a, origin) {
   const near3 = sitesByDistance(origin, SITES).slice(0, 3).map((s) => ({ ...s, label: distLabel(s.dist, a) }))
   const nearest = near3[0]
+  // 식사배달 하는 기관 (강서구청 저소득 어르신 급식지원사업 수행기관 표)
+  const deliv3 = sitesByDistance(origin, SITES.filter((s) => s.delivery)).slice(0, 3)
   const t = travel(a)
   const age60 = a.age === 'a65' || a.age === 'a60'
   const registered = a.reg === 'basic' || a.reg === 'near'
@@ -146,13 +148,16 @@ export function computePlan(a, origin) {
       }
     }
   } else if (a.age === 'a65' && a.move === 'home') {
-    plan = { meals: 7, kind: 'delivery', pill: '확인 필요', why: '집 밖으로 나가기 어려우면 도시락 배달을 알아볼 수 있어요. 구청에 물어봐야 해요.' }
+    plan = {
+      meals: 7, kind: 'delivery', pill: '확인 필요',
+      why: `65세 이상이고 집 밖으로 나가기 어려우면 식사배달(주 7회)을 신청해 볼 수 있어요. 가장 가까운 배달 기관은 ${deliv3[0].name}이에요.`,
+    }
   } else if (a.age === 'a60' && a.move === 'home') {
     plan = { meals: 0, kind: null, pill: null, why: '도시락 배달은 65세 이상 어르신이 대상이에요. 경로식당은 직접 가야 해요.', empty: 'age' }
   } else {
     plan = { meals: 0, kind: null, pill: null, why: '경로식당은 60세 이상 어르신이 대상이에요.', empty: 'age' }
   }
-  return { ...plan, near3, nearest, travel: t }
+  return { ...plan, near3, nearest, deliv3, travel: t }
 }
 
 /** 이 끼니 칸이 계획에 들어가는가 */
@@ -172,9 +177,9 @@ export function emptyReason(plan, day, meal) {
 
 export function lightReason(plan) {
   if (plan.kind === 'delivery')
-    return '신청하면 받을 수 있는 끼니예요. 도시락 배달은 구청에 물어보고 신청해요.'
+    return `신청해서 선정되면 배달 오는 끼니예요. ${plan.deliv3[0].name}에 전화해서 물어봐요.`
   const s = plan.nearest
-  const base = `신청하면 받을 수 있는 끼니예요. ${s.name}, ${siteWhen(s)} ${s.open}~${s.close}.`
+  const base = `신청해서 선정되면 먹을 수 있는 끼니예요. ${s.name}, ${siteWhen(s)} ${s.open}~${s.close}.`
   return plan.pill === '확인 필요' ? base + ' 받을 수 있는지 먼저 확인이 필요해요.' : base
 }
 
@@ -208,6 +213,6 @@ export function applySentence(a, dongName, plan, proxy) {
     no: proxy ? '수급자나 차상위로 등록돼 있지 않으십니다.' : '수급자나 차상위로 등록돼 있지 않습니다.',
     unknown: proxy ? '수급자인지는 잘 모릅니다.' : '수급자인지는 잘 모릅니다.',
   }[a.reg]
-  const want = plan.kind === 'delivery' ? '도시락 배달을 신청하고 싶습니다.' : '경로식당 급식을 신청하고 싶습니다.'
+  const want = plan.kind === 'delivery' ? '식사배달을 신청하고 싶습니다.' : '경로식당 급식을 신청하고 싶습니다.'
   return [who, reg, want]
 }

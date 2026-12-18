@@ -112,6 +112,15 @@ def dong_at(x, y):
 
 
 # ---------- 급식소 16곳 (표준데이터 원본 그대로) ----------
+# 출처: 강서구청 누리집 > 어르신복지 > 저소득 어르신 급식지원사업 (gangseo.seoul.kr/welfare/wel030405)
+# 식사배달: 65세 이상 거동불편 어르신, 1식 4,500원 주7회 · 담당 어르신복지과 02-2600-6382
+DELIVERY_NAMES = {
+    "등촌1종합사회복지관", "등촌4종합사회복지관", "등촌7종합사회복지관", "등촌9종합사회복지관",
+    "가양4종합사회복지관", "가양5종합사회복지관", "가양7종합사회복지관",
+    "방화2종합사회복지관", "방화6종합사회복지관", "방화11종합사회복지관", "강서구립봉제산어르신복지센터",
+}
+DELIVERY_OFFICE = {"name": "강서구청 어르신복지과", "phone": "02-2600-6382",
+                   "source": "강서구청 누리집 저소득 어르신 급식지원사업"}
 supports = load("1_supports.json")
 sites = []
 for s in supports:
@@ -135,9 +144,12 @@ for s in supports:
         "apply_at": s["apply_at"],
         "dong": dong_at(*xy),
         "source": s["source"],
+        # 강서구청 '저소득 어르신 급식지원사업' 수행기관 표에서 식사배달을 하는 곳
+        "delivery": s["name"] in DELIVERY_NAMES,
     })
 
 check("급식소 수", 16, len(sites))
+check("식사배달 기관 이름이 모두 급식소 목록에 있음", 11, sum(1 for s in sites if s["delivery"]))
 check("급식소 16곳 모두 강서구 경계 안", 16, sum(1 for s in sites if s["dong"]))
 check("급식소 동 판정이 원본과 같음", True, all(
     s["dong"] == next(x["dong"] for x in supports if x["id"] == s["id"]) for s in sites))
@@ -257,7 +269,8 @@ app = {
     "dongs": dongs,
     "sites": sites,
     "markets": markets,
-    "justdream": justdream,
+    "justdream": [j for j in justdream if j["addr"]],  # 주소 확인 못 한 곳은 화면에 안 냄
+    "delivery_office": DELIVERY_OFFICE,
     "gus": gus,
 }
 os.makedirs(os.path.dirname(OUT_WEB), exist_ok=True)
