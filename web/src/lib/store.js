@@ -29,6 +29,19 @@ export function emptyWeek() {
 }
 
 // ---------- 서버 기록: 동, 요일, 끼니, 종류만 보낸다 ----------
+// 서버가 없으면(HTML 파일 하나로 열었을 때) 이 브라우저 안에 같은 모양으로 쌓는다
+const LOCAL_LOG = 'dundun.records'
+
+function saveLocal(body) {
+  try {
+    const list = JSON.parse(localStorage.getItem(LOCAL_LOG) || '[]')
+    list.push(body)
+    localStorage.setItem(LOCAL_LOG, JSON.stringify(list))
+  } catch {
+    /* 무시 */
+  }
+}
+
 export function sendRecord(dong, kind, { proxy = false, day, meal } = {}) {
   const body = {
     dong,
@@ -37,9 +50,45 @@ export function sendRecord(dong, kind, { proxy = false, day, meal } = {}) {
     kind,
     proxy,
   }
+  if (location.protocol === 'file:') {
+    saveLocal(body)
+    return
+  }
   fetch('/api/records', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }).catch(() => {})
+  })
+    .then((r) => {
+      if (!r.ok) throw new Error()
+    })
+    .catch(() => saveLocal(body))
+}
+
+/** 서버가 있으면 서버 집계, 없으면 이 브라우저 기록 + 예시 기록으로 같은 모양을 만든다 */
+export async function fetchStats() {
+  if (location.protocol !== 'file:') {
+    try {
+      const r = await fetch('/api/stats')
+      if (r.ok) return { ...(await r.json()), source: 'server' }
+    } catch {
+      /* 아래로 */
+    }
+  }
+  const { default: SAMPLE } = await import('../../../server/sample_records.json')
+  const real = {}
+  const sample = {}
+  const add = (m, rec) => {
+    m[rec.kind] = m[rec.kind] || {}
+    m[rec.kind][rec.dong] = (m[rec.kind][rec.dong] || 0) + 1
+  }
+  let local = []
+  try {
+    local = JSON.parse(localStorage.getItem(LOCAL_LOG) || '[]')
+  } catch {
+    /* 무시 */
+  }
+  local.forEach((rec) => add(real, rec))
+  SAMPLE.forEach((rec) => add(sample, rec))
+  return { real, sample, source: 'local' }
 }

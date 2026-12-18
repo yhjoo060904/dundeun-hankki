@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { DONGS, SITES, dongAt, fmtDist } from './lib/geo'
 import { BASIS, bestSpot, farByDong, loadBySite, nearestOf, pinSite, sum, unreachedByDong } from './lib/gov'
 import { Y, BLACK, ORANGE } from './icons'
+import { fetchStats } from './lib/store'
 
 const METRICS = [
   ['far', '먼 곳'],
@@ -34,8 +35,7 @@ export function useGov(active) {
 
   useEffect(() => {
     if (!active) return
-    fetch('/api/stats')
-      .then((r) => r.json())
+    fetchStats()
       .then((j) => { setStats(j); setStatsErr(false) })
       .catch(() => setStatsErr(true))
   }, [active, metric])
@@ -324,7 +324,7 @@ export function GovPanel({ gov }) {
             {isRecord && (
               g.statsErr ? <p className="warn">기록 서버에 연결하지 못했어요.</p> : (
                 <p className="warn">
-                  {v.sampleTotal > 0 ? `예시 데이터예요. 실제 기록 ${n0(v.realTotal)}건 + 예시 ${n0(v.sampleTotal)}건` : `실제 앱 기록 ${n0(v.realTotal)}건이에요. 예시 데이터는 없어요.`}
+                  {(v.sampleTotal > 0 ? `예시 데이터예요. 실제 기록 ${n0(v.realTotal)}건 + 예시 ${n0(v.sampleTotal)}건` : `실제 앱 기록 ${n0(v.realTotal)}건이에요. 예시 데이터는 없어요.`) + (g.stats?.source === 'local' ? ' (서버 없이 연 파일이라 이 브라우저의 기록만 세요)' : '')}
                 </p>
               )
             )}
