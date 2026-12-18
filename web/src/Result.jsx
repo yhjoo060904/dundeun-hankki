@@ -4,7 +4,7 @@ import { DELIVERY_OFFICE, JUSTDREAM, fmtDist, SITE_BY_ID } from './lib/geo'
 import {
   DAY_FULL, DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, daysText, priorityLine, siteWhen, todayIdx,
 } from './lib/rules'
-import { loadDiary, saveDiary, sendRecord, shrinkPhoto } from './lib/store'
+import { POST_RADIUS, fetchPosts, hidePost, loadDiary, myPostIds, reportPost, saveDiary, sendRecord, sharePost, shrinkPhoto, unsharePost } from './lib/store'
 
 function makeIcs(site, day) {
   const now = new Date()
@@ -36,9 +36,11 @@ const JD = JUSTDREAM[0]
 export default function Result(props) {
   const {
     plan, answers, dong, proxy, status, setStatus, applyDate, setApplyDate, applySite, week, setWeek,
-    reopened, askDone, setAskDone, openSite, openInfo, openHelper, say, setSnap,
+    reopened, askDone, setAskDone, openSite, openInfo, openHelper, say, setSnap, nick, origin,
   } = props
-  const [view, setView] = useState('main') // main | near | apply | diary
+  const [view, setView] = useState('main') // main | near | apply | diary | feed
+  const [feed, setFeed] = useState(null) // 이웃 식단
+  const [saving, setSaving] = useState(false)
   const [checkOpen, setCheckOpen] = useState(false)
   const [diary, setDiaryState] = useState(() => (proxy ? { meals: {} } : loadDiary()))
   const [dirty, setDirty] = useState(false) // 저장하기 누르기 전 고친 내용
@@ -56,7 +58,11 @@ export default function Result(props) {
 
   const go = (v) => {
     setView(v)
-    if (v === 'diary') setSnap('max')
+    if (v === 'diary' || v === 'feed') setSnap('max')
+    if (v === 'feed') {
+      setFeed(null)
+      fetchPosts(origin.x, origin.y).then(setFeed)
+    }
     else if (v === 'main') setSnap('mid')
   }
 
@@ -70,11 +76,37 @@ export default function Result(props) {
       if (!proxy) saveDiary(next)
     } else setDirty(true)
   }
-  const saveAll = () => {
-    if (proxy) return
-    if (saveDiary(diary)) {
+  // 저장할 때 '이웃에게 공유하기'를 켠 끼니만 올리고, 끄거나 고친 끼니는 내리고 다시 올린다
+  const saveAll = async () => {
+    if (proxy || saving) return
+    setSaving(true)
+    const posted = { ...(diary.posted || {}) }
+    let up = 0
+    let fail = 0
+    for (const meal of [0, 1, 2]) {
+      const e = diary.meals[meal]
+      const want = !!(e?.ate === true && e.share && (e.menu?.trim() || e.comment?.trim() || e.photo))
+      const sig = want ? `${e.menu}|${e.comment}|${e.photo ? e.photo.length : 0}` : null
+      const old = posted[meal]
+      if (old && old.sig !== sig) {
+        await unsharePost(old.id, old.token)
+        delete posted[meal]
+      }
+      if (want && !posted[meal]) {
+        const r = await sharePost({ nick, meal, menu: e.menu, comment: e.comment, photo: e.photo, x: origin.x, y: origin.y })
+        if (r) {
+          posted[meal] = { id: r.id, token: r.token, sig }
+          up++
+        } else fail++
+      }
+    }
+    const next = { ...diary, posted }
+    setDiaryState(next)
+    setSaving(false)
+    if (saveDiary(next)) {
       setDirty(false)
-      say('식단표를 저장했어요')
+      say(fail ? '저장했지만 이웃 공유는 못 했어요. 다시 눌러 주세요' : up ? `저장했어요. ${up}끼를 이웃에게 공유했어요` : '식단표를 저장했어요')
+      if (fail) setDirty(true)
     } else say('사진이 너무 커서 저장하지 못했어요. 사진을 지우고 다시 저장해 주세요')
   }
   const missed = (meal, persist) => {
@@ -199,6 +231,14 @@ export default function Result(props) {
                 <span key={m} className={'md ' + mealState(i)}>{m} {proxy ? '' : STATE_WORD[mealState(i)]}</span>
               ))}
             </small>
+          </span>
+          <span className="opt-go">›</span>
+        </button>
+        <button className="opt" onClick={() => go('feed')}>
+          <span className="opt-ico nb">♥</span>
+          <span className="opt-txt">
+            <b>이웃 식단</b>
+            <small>{POST_RADIUS / 1000}km 안 이웃들이 공유한 식단</small>
           </span>
           <span className="opt-go">›</span>
         </button>
@@ -454,6 +494,14 @@ export default function Result(props) {
               onChange={(ev) => setMeal(meal, { comment: ev.target.value })}
             />
           </label>
+          <label className={'share' + (e.share ? ' on' : '')}>
+            <input type="checkbox" checked={!!e.share} onChange={(ev) => setMeal(meal, { share: ev.target.checked })} />
+            <span className="sw" />
+            <span className="share-txt">
+              <b>이웃에게 공유하기</b>
+              <small>{diary.posted?.[meal] ? '공유하고 있어요 · 끄고 저장하면 내려요' : '저장하면 1km 안 이웃이 닉네임·식단·사진·한마디를 봐요'}</small>
+            </span>
+          </label>
           <button className="link left" onClick={() => setMeal(meal, null)}>다시 고르기</button>
         </>
       )
@@ -481,16 +529,76 @@ export default function Result(props) {
       {[0, 1, 2].map(slot)}
       {!proxy && (
         <div className="save-bar">
-          <button className={'btn ' + (dirty ? 'black' : 'gray')} onClick={saveAll} disabled={!dirty}>
-            {dirty ? '식단표 저장하기' : '저장했어요 ✓'}
+          <button className={'btn ' + (dirty ? 'black' : 'gray')} onClick={saveAll} disabled={!dirty || saving}>
+            {saving ? '저장하는 중…' : dirty ? '식단표 저장하기' : '저장했어요 ✓'}
           </button>
         </div>
       )}
       <p className="tiny">
         {proxy
           ? '대신 찾을 때는 식단표를 저장하지 않아요.'
-          : '저장하기를 누르면 이 폰에만 저장돼요. 서버로 보내지 않아요. 내일이 되면 새로 시작해요.'}
+          : '저장하기를 누르면 이 폰에 저장돼요. 이웃에게 공유하기를 켠 끼니만 서버로 올라가고, 위치는 100m 단위로만 남아요. 식단표는 내일이 되면 새로 시작해요.'}
       </p>
+    </>
+  )
+
+  const agoText = (d) => (d <= 0 ? '오늘' : d === 1 ? '어제' : `${d}일 전`)
+  const distText = (d) => (d < 100 ? '100m 안' : `약 ${Math.round(d / 100) * 100}m`)
+  const mine = myPostIds()
+  const feedView = (
+    <>
+      {back('이웃 식단')}
+      <p className="tiny">
+        출발점에서 {POST_RADIUS / 1000}km 안 이웃이 공유한 식단이에요. 위치는 100m 단위로만 알 수 있어요. 거리는 직선거리예요.
+      </p>
+      {feed && feed.sampleCount > 0 && (
+        <p className="sample-note">예시 데이터예요. 실제 글 {feed.realCount}개 + 예시 {feed.sampleCount}개</p>
+      )}
+      {!feed && <p className="muted">불러오는 중…</p>}
+      {feed && feed.posts.length === 0 && <p className="muted">아직 근처에 올라온 식단이 없어요.</p>}
+      {feed &&
+        feed.posts.map((p) => {
+          const isMine = mine.has(String(p.id))
+          return (
+            <article key={p.id} className="post">
+              <div className="post-head">
+                <b>{p.nick}</b>
+                <span className={'meal-badge m' + p.meal}>{MEAL_NAMES[p.meal]}</span>
+                {p.sample && <span className="ex-badge">예시</span>}
+                {isMine && <span className="ex-badge mine">내 글</span>}
+                <small>{distText(p.dist)} · {agoText(p.ago)}</small>
+              </div>
+              {p.menu && <p className="post-menu">{p.menu}</p>}
+              {p.photo && <img className="post-photo" src={p.photo} alt={`${p.nick}님의 ${MEAL_NAMES[p.meal]}`} />}
+              {!p.photo && p.dish && <DishArt colors={p.dish} />}
+              {p.comment && <p className="post-comment">{p.comment}</p>}
+              {!isMine && (
+                <div className="post-acts">
+                  <button
+                    className="link left"
+                    onClick={() => {
+                      hidePost(p.id)
+                      setFeed({ ...feed, posts: feed.posts.filter((x) => x.id !== p.id) })
+                      say('이 글을 숨겼어요')
+                    }}
+                  >
+                    숨기기
+                  </button>
+                  <button
+                    className="link left"
+                    onClick={() => {
+                      reportPost(p.id)
+                      setFeed({ ...feed, posts: feed.posts.filter((x) => x.id !== p.id) })
+                      say('신고했어요. 이 글은 이제 안 보여요')
+                    }}
+                  >
+                    신고
+                  </button>
+                </div>
+              )}
+            </article>
+          )
+        })}
     </>
   )
 
@@ -500,6 +608,25 @@ export default function Result(props) {
       {view === 'near' && nearView}
       {view === 'apply' && applyView}
       {view === 'diary' && diaryView}
+      {view === 'feed' && feedView}
     </div>
+  )
+}
+
+/** 예시 글에 붙이는 그림 (사진이 아님) */
+function DishArt({ colors }) {
+  return (
+    <figure className="dish-art">
+      <svg viewBox="0 0 240 120" role="img" aria-label="예시 그림">
+        <rect x="6" y="8" width="228" height="104" rx="18" fill="#EDE6DA" />
+        <circle cx="62" cy="60" r="38" fill="#fff" />
+        <circle cx="62" cy="60" r="28" fill={colors[0]} />
+        <ellipse cx="148" cy="44" rx="34" ry="22" fill="#fff" />
+        <ellipse cx="148" cy="44" rx="25" ry="15" fill={colors[1]} />
+        <ellipse cx="190" cy="82" rx="30" ry="20" fill="#fff" />
+        <ellipse cx="190" cy="82" rx="21" ry="13" fill={colors[2]} />
+      </svg>
+      <figcaption>예시 그림이에요</figcaption>
+    </figure>
   )
 }

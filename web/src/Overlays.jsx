@@ -243,8 +243,9 @@ export function LocationAsk({ denied, onAgree, onClose }) {
       <ul className="loc-why">
         <li>집에서 가까운 급식소와 직선거리를 알려드려요</li>
         <li>걸어서·버스로 갈 수 있는 곳인지 알려드려요</li>
+        <li>가까운 이웃이 공유한 식단을 보여드려요</li>
       </ul>
-      <p className="card-muted">위치는 거리를 재는 데만 쓰고, 서버로 보내지 않아요.</p>
+      <p className="card-muted">위치는 거리를 재는 데 써요. 이웃에게 식단을 공유할 때만 100m 단위로 뭉개서 보내요.</p>
       {denied && (
         <p className="card-muted">
           켜는 법: 주소창 왼쪽 자물쇠(또는 ⓘ)를 누르고 <b>위치 → 허용</b>으로 바꾼 뒤 다시 눌러 주세요.

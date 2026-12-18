@@ -1,0 +1,702 @@
+[
+{
+"id": "s1",
+"sample": true,
+"nick": "산책길",
+"meal": 1,
+"menu": "수제비",
+"comment": "비 와서 수제비 먹었어요",
+"dish": [
+"#C1121F",
+"#8AB17D",
+"#F4A261"
+],
+"gx": 2900,
+"gy": -500,
+"ago": 2
+},
+{
+"id": "s2",
+"sample": true,
+"nick": "연두",
+"meal": 0,
+"menu": "토스트, 우유",
+"comment": "",
+"dish": [
+"#C1121F",
+"#B5651D",
+"#8AB17D"
+],
+"gx": 3200,
+"gy": 200,
+"ago": 0
+},
+{
+"id": "s3",
+"sample": true,
+"nick": "단풍",
+"meal": 1,
+"menu": "밥, 소고기무국, 멸치볶음",
+"comment": "국이 따뜻해서 좋았어요",
+"dish": [
+"#F2C14E",
+"#F1FAEE",
+"#F4A261"
+],
+"gx": 3000,
+"gy": -500,
+"ago": 0
+},
+{
+"id": "s4",
+"sample": true,
+"nick": "해바라기",
+"meal": 2,
+"menu": "떡국",
+"comment": "든든했어요",
+"dish": [
+"#F1FAEE",
+"#E9C46A",
+"#B5651D"
+],
+"gx": 2100,
+"gy": -400,
+"ago": 1
+},
+{
+"id": "s5",
+"sample": true,
+"nick": "느티나무",
+"meal": 2,
+"menu": "밥, 김치찌개, 두부부침",
+"comment": "이웃이 반찬 나눠줬어요",
+"dish": [
+"#E76F51",
+"#F2C14E",
+"#F4A261"
+],
+"gx": 2000,
+"gy": -500,
+"ago": 0
+},
+{
+"id": "s6",
+"sample": true,
+"nick": "들국화",
+"meal": 2,
+"menu": "밥, 북엇국, 오이무침",
+"comment": "",
+"dish": [
+"#B5651D",
+"#F2C14E",
+"#E9C46A"
+],
+"gx": 1700,
+"gy": 800,
+"ago": 2
+},
+{
+"id": "s7",
+"sample": true,
+"nick": "까치",
+"meal": 1,
+"menu": "밥, 제육볶음, 상추",
+"comment": "",
+"dish": [
+"#F2C14E",
+"#8AB17D",
+"#6A994E"
+],
+"gx": 2600,
+"gy": 300,
+"ago": 1
+},
+{
+"id": "s8",
+"sample": true,
+"nick": "솔바람",
+"meal": 2,
+"menu": "국수",
+"comment": "간단하게 먹었어요",
+"dish": [
+"#C1121F",
+"#E9C46A",
+"#B5651D"
+],
+"gx": 300,
+"gy": -1200,
+"ago": 1
+},
+{
+"id": "s9",
+"sample": true,
+"nick": "참새",
+"meal": 1,
+"menu": "밥, 소고기무국, 멸치볶음",
+"comment": "국이 따뜻해서 좋았어요",
+"dish": [
+"#E76F51",
+"#C1121F",
+"#B5651D"
+],
+"gx": 700,
+"gy": -1100,
+"ago": 2
+},
+{
+"id": "s10",
+"sample": true,
+"nick": "참새",
+"meal": 0,
+"menu": "밥, 된장국, 김",
+"comment": "따뜻하게 먹었어요",
+"dish": null,
+"gx": 200,
+"gy": -1100,
+"ago": 0
+},
+{
+"id": "s11",
+"sample": true,
+"nick": "느티나무",
+"meal": 1,
+"menu": "수제비",
+"comment": "비 와서 수제비 먹었어요",
+"dish": [
+"#F4A261",
+"#E9C46A",
+"#F1FAEE"
+],
+"gx": 600,
+"gy": 1500,
+"ago": 0
+},
+{
+"id": "s12",
+"sample": true,
+"nick": "보리차",
+"meal": 0,
+"menu": "토스트, 우유",
+"comment": "",
+"dish": [
+"#F1FAEE",
+"#F4A261",
+"#B5651D"
+],
+"gx": 600,
+"gy": 1000,
+"ago": 2
+},
+{
+"id": "s13",
+"sample": true,
+"nick": "보리차",
+"meal": 0,
+"menu": "고구마, 두유",
+"comment": "",
+"dish": [
+"#B5651D",
+"#C1121F",
+"#F2C14E"
+],
+"gx": 600,
+"gy": 900,
+"ago": 2
+},
+{
+"id": "s14",
+"sample": true,
+"nick": "보리차",
+"meal": 0,
+"menu": "죽, 장조림",
+"comment": "속이 편했어요",
+"dish": null,
+"gx": 1100,
+"gy": 1900,
+"ago": 2
+},
+{
+"id": "s15",
+"sample": true,
+"nick": "강바람",
+"meal": 1,
+"menu": "비빔밥, 콩나물국",
+"comment": "나물이 많았어요",
+"dish": null,
+"gx": 1700,
+"gy": 1900,
+"ago": 2
+},
+{
+"id": "s16",
+"sample": true,
+"nick": "소나무",
+"meal": 1,
+"menu": "비빔밥, 콩나물국",
+"comment": "나물이 많았어요",
+"dish": null,
+"gx": -700,
+"gy": 1200,
+"ago": 0
+},
+{
+"id": "s17",
+"sample": true,
+"nick": "솔바람",
+"meal": 2,
+"menu": "밥, 된장찌개, 호박전",
+"comment": "호박전 부쳤어요",
+"dish": null,
+"gx": -400,
+"gy": 900,
+"ago": 2
+},
+{
+"id": "s18",
+"sample": true,
+"nick": "봄날",
+"meal": 0,
+"menu": "토스트, 우유",
+"comment": "",
+"dish": [
+"#F2C14E",
+"#F4A261",
+"#6A994E"
+],
+"gx": -400,
+"gy": 500,
+"ago": 0
+},
+{
+"id": "s19",
+"sample": true,
+"nick": "들국화",
+"meal": 1,
+"menu": "비빔밥, 콩나물국",
+"comment": "나물이 많았어요",
+"dish": [
+"#B5651D",
+"#C1121F",
+"#F1FAEE"
+],
+"gx": 1600,
+"gy": 1700,
+"ago": 2
+},
+{
+"id": "s20",
+"sample": true,
+"nick": "소나무",
+"meal": 2,
+"menu": "밥, 된장찌개, 호박전",
+"comment": "호박전 부쳤어요",
+"dish": [
+"#E76F51",
+"#B5651D",
+"#F1FAEE"
+],
+"gx": 1900,
+"gy": 2000,
+"ago": 0
+},
+{
+"id": "s21",
+"sample": true,
+"nick": "참새",
+"meal": 0,
+"menu": "고구마, 두유",
+"comment": "",
+"dish": null,
+"gx": 2200,
+"gy": 2200,
+"ago": 1
+},
+{
+"id": "s22",
+"sample": true,
+"nick": "해바라기",
+"meal": 1,
+"menu": "잡곡밥, 미역국, 시금치나물, 생선구이",
+"comment": "복지관 점심 맛있었어요",
+"dish": null,
+"gx": 1000,
+"gy": 100,
+"ago": 1
+},
+{
+"id": "s23",
+"sample": true,
+"nick": "단풍",
+"meal": 2,
+"menu": "밥, 된장찌개, 호박전",
+"comment": "호박전 부쳤어요",
+"dish": [
+"#6A994E",
+"#E9C46A",
+"#8AB17D"
+],
+"gx": 1100,
+"gy": 0,
+"ago": 1
+},
+{
+"id": "s24",
+"sample": true,
+"nick": "동백",
+"meal": 1,
+"menu": "카레라이스, 깍두기",
+"comment": "오랜만에 카레",
+"dish": null,
+"gx": 700,
+"gy": -600,
+"ago": 0
+},
+{
+"id": "s25",
+"sample": true,
+"nick": "해바라기",
+"meal": 1,
+"menu": "잡곡밥, 미역국, 시금치나물, 생선구이",
+"comment": "복지관 점심 맛있었어요",
+"dish": [
+"#E9C46A",
+"#F2C14E",
+"#B5651D"
+],
+"gx": 1000,
+"gy": 1800,
+"ago": 0
+},
+{
+"id": "s26",
+"sample": true,
+"nick": "솔바람",
+"meal": 2,
+"menu": "국수",
+"comment": "간단하게 먹었어요",
+"dish": [
+"#F4A261",
+"#C1121F",
+"#6A994E"
+],
+"gx": 700,
+"gy": 2300,
+"ago": 1
+},
+{
+"id": "s27",
+"sample": true,
+"nick": "느티나무",
+"meal": 2,
+"menu": "국수",
+"comment": "간단하게 먹었어요",
+"dish": null,
+"gx": -100,
+"gy": -2100,
+"ago": 2
+},
+{
+"id": "s28",
+"sample": true,
+"nick": "민들레",
+"meal": 2,
+"menu": "떡국",
+"comment": "든든했어요",
+"dish": null,
+"gx": 100,
+"gy": -2800,
+"ago": 2
+},
+{
+"id": "s29",
+"sample": true,
+"nick": "봄날",
+"meal": 2,
+"menu": "밥, 김치찌개, 두부부침",
+"comment": "이웃이 반찬 나눠줬어요",
+"dish": [
+"#E76F51",
+"#C1121F",
+"#F1FAEE"
+],
+"gx": 2000,
+"gy": -1700,
+"ago": 1
+},
+{
+"id": "s30",
+"sample": true,
+"nick": "연두",
+"meal": 2,
+"menu": "떡국",
+"comment": "든든했어요",
+"dish": null,
+"gx": 1500,
+"gy": -1400,
+"ago": 1
+},
+{
+"id": "s31",
+"sample": true,
+"nick": "솔바람",
+"meal": 2,
+"menu": "국수",
+"comment": "간단하게 먹었어요",
+"dish": null,
+"gx": 2100,
+"gy": -1300,
+"ago": 1
+},
+{
+"id": "s32",
+"sample": true,
+"nick": "목련",
+"meal": 0,
+"menu": "누룽지, 김치, 계란말이",
+"comment": "아침은 가볍게 먹었어요",
+"dish": null,
+"gx": 1400,
+"gy": -1500,
+"ago": 0
+},
+{
+"id": "s33",
+"sample": true,
+"nick": "호박꽃",
+"meal": 0,
+"menu": "고구마, 두유",
+"comment": "",
+"dish": [
+"#E9C46A",
+"#F2C14E",
+"#F1FAEE"
+],
+"gx": -1400,
+"gy": 0,
+"ago": 1
+},
+{
+"id": "s34",
+"sample": true,
+"nick": "소나무",
+"meal": 0,
+"menu": "누룽지, 김치, 계란말이",
+"comment": "아침은 가볍게 먹었어요",
+"dish": [
+"#6A994E",
+"#C1121F",
+"#B5651D"
+],
+"gx": -1700,
+"gy": -100,
+"ago": 2
+},
+{
+"id": "s35",
+"sample": true,
+"nick": "느티나무",
+"meal": 1,
+"menu": "밥, 제육볶음, 상추",
+"comment": "",
+"dish": [
+"#8AB17D",
+"#F2C14E",
+"#C1121F"
+],
+"gx": -4200,
+"gy": -700,
+"ago": 0
+},
+{
+"id": "s36",
+"sample": true,
+"nick": "목련",
+"meal": 0,
+"menu": "죽, 장조림",
+"comment": "속이 편했어요",
+"dish": null,
+"gx": -4100,
+"gy": -300,
+"ago": 0
+},
+{
+"id": "s37",
+"sample": true,
+"nick": "동백",
+"meal": 1,
+"menu": "밥, 제육볶음, 상추",
+"comment": "",
+"dish": [
+"#F2C14E",
+"#E9C46A",
+"#F4A261"
+],
+"gx": -1800,
+"gy": -2600,
+"ago": 0
+},
+{
+"id": "s38",
+"sample": true,
+"nick": "들국화",
+"meal": 2,
+"menu": "밥, 김치찌개, 두부부침",
+"comment": "이웃이 반찬 나눠줬어요",
+"dish": [
+"#6A994E",
+"#E76F51",
+"#F4A261"
+],
+"gx": -1400,
+"gy": -1900,
+"ago": 1
+},
+{
+"id": "s39",
+"sample": true,
+"nick": "호박꽃",
+"meal": 1,
+"menu": "밥, 소고기무국, 멸치볶음",
+"comment": "국이 따뜻해서 좋았어요",
+"dish": [
+"#F2C14E",
+"#B5651D",
+"#F1FAEE"
+],
+"gx": -3300,
+"gy": -3500,
+"ago": 0
+},
+{
+"id": "s40",
+"sample": true,
+"nick": "참새",
+"meal": 1,
+"menu": "밥, 제육볶음, 상추",
+"comment": "",
+"dish": [
+"#8AB17D",
+"#F1FAEE",
+"#F4A261"
+],
+"gx": -3000,
+"gy": -3600,
+"ago": 0
+},
+{
+"id": "s41",
+"sample": true,
+"nick": "단풍",
+"meal": 1,
+"menu": "수제비",
+"comment": "비 와서 수제비 먹었어요",
+"dish": null,
+"gx": -1800,
+"gy": -3500,
+"ago": 0
+},
+{
+"id": "s42",
+"sample": true,
+"nick": "보리차",
+"meal": 2,
+"menu": "밥, 북엇국, 오이무침",
+"comment": "",
+"dish": [
+"#6A994E",
+"#8AB17D",
+"#F4A261"
+],
+"gx": -2200,
+"gy": -3700,
+"ago": 1
+},
+{
+"id": "s43",
+"sample": true,
+"nick": "솔바람",
+"meal": 2,
+"menu": "국수",
+"comment": "간단하게 먹었어요",
+"dish": [
+"#C1121F",
+"#E76F51",
+"#F2C14E"
+],
+"gx": -1700,
+"gy": -4100,
+"ago": 1
+},
+{
+"id": "s44",
+"sample": true,
+"nick": "보리차",
+"meal": 1,
+"menu": "카레라이스, 깍두기",
+"comment": "오랜만에 카레",
+"dish": [
+"#C1121F",
+"#F1FAEE",
+"#8AB17D"
+],
+"gx": 700,
+"gy": 1400,
+"ago": 0
+},
+{
+"id": "s45",
+"sample": true,
+"nick": "참새",
+"meal": 2,
+"menu": "밥, 김치찌개, 두부부침",
+"comment": "이웃이 반찬 나눠줬어요",
+"dish": null,
+"gx": 600,
+"gy": 2200,
+"ago": 1
+},
+{
+"id": "s46",
+"sample": true,
+"nick": "소나무",
+"meal": 0,
+"menu": "죽, 장조림",
+"comment": "속이 편했어요",
+"dish": [
+"#8AB17D",
+"#F4A261",
+"#F2C14E"
+],
+"gx": 100,
+"gy": 100,
+"ago": 0
+},
+{
+"id": "s47",
+"sample": true,
+"nick": "느티나무",
+"meal": 0,
+"menu": "고구마, 두유",
+"comment": "",
+"dish": null,
+"gx": 700,
+"gy": -100,
+"ago": 0
+},
+{
+"id": "s48",
+"sample": true,
+"nick": "강바람",
+"meal": 0,
+"menu": "토스트, 우유",
+"comment": "",
+"dish": [
+"#B5651D",
+"#E76F51",
+"#C1121F"
+],
+"gx": 200,
+"gy": 100,
+"ago": 0
+}
+]

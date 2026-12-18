@@ -349,3 +349,32 @@ td.up { color: var(--orange) !important; font-weight: 800; }
 .intro-foot .btn:disabled { opacity: .3; }
 .loc-why { margin: 4px 0 10px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.45; }
 .step { word-break: keep-all; line-height: 1.3; }
+.opt-ico.nb { background: var(--orange); color: #fff; font-size: 24px; }
+.share { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--g1); cursor: pointer; }
+.share.on { background: var(--y-soft); }
+.share input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.share .sw { flex: none; width: 46px; height: 28px; border-radius: 14px; background: #c9cdd2; position: relative; transition: background .2s; }
+.share .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.share.on .sw { background: var(--black); }
+.share.on .sw::after { transform: translateX(18px); }
+.share input:focus-visible + .sw { outline: 3px solid var(--y); }
+.share-txt { display: flex; flex-direction: column; gap: 2px; }
+.share-txt b { font-size: 16px; }
+.share-txt small { font-size: 13px; color: var(--g4); line-height: 1.4; }
+.sample-note { background: var(--g1); border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 700; color: var(--g4); }
+.post { border: 2px solid var(--g2); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.post-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.post-head b { font-size: 17px; }
+.post-head small { margin-left: auto; font-size: 13px; color: var(--g4); }
+.meal-badge { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--y); }
+.meal-badge.m0 { background: var(--y-light); }
+.meal-badge.m2 { background: var(--black); color: #fff; }
+.ex-badge { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1.5px solid var(--g3); color: var(--g4); }
+.ex-badge.mine { border-color: var(--orange); color: var(--orange); }
+.post-menu { font-size: 17px; font-weight: 700; }
+.post-comment { font-size: 16px; line-height: 1.5; }
+.post-photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
+.dish-art { margin: 0; }
+.dish-art svg { width: 100%; height: auto; display: block; }
+.dish-art figcaption { font-size: 12px; color: var(--g3); margin-top: 4px; }
+.post-acts { display: flex; gap: 16px; }

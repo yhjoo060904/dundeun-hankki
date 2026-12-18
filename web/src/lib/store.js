@@ -138,3 +138,104 @@ export async function fetchStats() {
   SAMPLE.forEach((rec) => add(sample, rec))
   return { real, sample, source: 'local' }
 }
+
+// ---------- 이웃 식단: '이웃에게 공유하기'를 켠 끼니만 올린다 ----------
+// 위치는 폰에서 먼저 100m 칸으로 뭉갠 뒤 보낸다. 정확한 위치는 폰 밖으로 나가지 않는다.
+export const POST_RADIUS = 1000
+const GRID = 100
+const MY_POSTS = 'dundun.myposts' // 내가 올린 글 id·지우기 열쇠
+const LOCAL_POSTS = 'dundun.posts' // 서버 없이 열었을 때 이 브라우저 안에만
+const HIDDEN = 'dundun.hidden'
+const grid = (v) => Math.round(v / GRID) * GRID
+const readJson = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? d
+  } catch {
+    return d
+  }
+}
+const writeJson = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+    return true
+  } catch {
+    return false
+  }
+}
+const hasServer = () => location.protocol !== 'file:'
+
+export function myPostIds() {
+  return new Set(readJson(MY_POSTS, []).map((p) => String(p.id)))
+}
+
+/** 글 올리기 → { id, token } (실패하면 null) */
+export async function sharePost({ nick, meal, menu, comment, photo, x, y }) {
+  const body = { nick, meal, menu: menu || '', comment: comment || '', photo: photo || null, x: grid(x), y: grid(y) }
+  let res = null
+  if (hasServer()) {
+    try {
+      const r = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      if (r.ok) res = await r.json()
+    } catch {
+      /* 아래로 */
+    }
+  }
+  if (!res) {
+    const id = 'l' + Date.now() + meal
+    const list = readJson(LOCAL_POSTS, [])
+    list.push({ id, nick, meal, menu: body.menu, comment: body.comment, photo: body.photo, gx: body.x, gy: body.y, created: Math.floor(Date.now() / 1000) })
+    if (!writeJson(LOCAL_POSTS, list)) return null
+    res = { id, token: 'local' }
+  }
+  writeJson(MY_POSTS, [...readJson(MY_POSTS, []), { id: res.id, token: res.token }])
+  return res
+}
+
+export async function unsharePost(id, token) {
+  writeJson(MY_POSTS, readJson(MY_POSTS, []).filter((p) => String(p.id) !== String(id)))
+  if (String(id).startsWith('l')) {
+    writeJson(LOCAL_POSTS, readJson(LOCAL_POSTS, []).filter((p) => p.id !== id))
+    return
+  }
+  try {
+    await fetch(`/api/posts/${id}/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
+  } catch {
+    /* 무시 */
+  }
+}
+
+export function hidePost(id) {
+  writeJson(HIDDEN, [...readJson(HIDDEN, []), String(id)])
+}
+export function reportPost(id) {
+  hidePost(id)
+  if (hasServer() && !String(id).startsWith('s') && !String(id).startsWith('l'))
+    fetch(`/api/posts/${id}/report`, { method: 'POST' }).catch(() => {})
+}
+
+/** 출발점 둘레 1km 글: 실제 글 + 예시 글, 가까운 순 */
+export async function fetchPosts(x, y) {
+  let real = null
+  if (hasServer()) {
+    try {
+      const r = await fetch(`/api/posts?x=${grid(x)}&y=${grid(y)}`)
+      if (r.ok) real = await r.json()
+    } catch {
+      /* 아래로 */
+    }
+  }
+  if (!real) real = readJson(LOCAL_POSTS, []).filter((p) => p.created > Date.now() / 1000 - 3 * 86400)
+  const { default: SAMPLE } = await import('../data/sample_posts.json')
+  const hidden = new Set(readJson(HIDDEN, []))
+  const gx = grid(x)
+  const gy = grid(y)
+  const now = Date.now() / 1000
+  const all = [
+    ...real.map((p) => ({ ...p, ago: Math.floor((now - p.created) / 86400) })),
+    ...SAMPLE,
+  ]
+    .map((p) => ({ ...p, dist: Math.hypot(p.gx - gx, p.gy - gy) }))
+    .filter((p) => p.dist <= POST_RADIUS && !hidden.has(String(p.id)))
+    .sort((a, b) => a.dist - b.dist || a.ago - b.ago)
+  return { posts: all, realCount: all.filter((p) => !p.sample).length, sampleCount: all.filter((p) => p.sample).length }
+}

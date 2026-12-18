@@ -584,6 +584,8 @@ export default function App() {
     sheet = (
       <Result
         key={revealId}
+        nick={nick}
+        origin={origin}
         plan={plan}
         answers={answers}
         dong={dong}
