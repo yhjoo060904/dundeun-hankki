@@ -285,7 +285,7 @@ export function Intro({ onStart }) {
   return (
     <div className="intro">
       <div className="intro-mid">
-        <Logo size={96} />
+        <Logo size={150} />
         <h1>든든한끼</h1>
       </div>
       <form className="intro-foot" onSubmit={start}>

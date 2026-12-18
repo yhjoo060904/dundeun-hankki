@@ -1,17 +1,13 @@
+import logoUrl from './assets/logo.png'
 export const Y = '#FFD43B'
 export const Y_LIGHT = '#FFF1B8'
 export const BLACK = '#111418'
 export const ORANGE = '#FF7A1A'
 export const GRAY = '#9AA1A9'
 
-/** 로고: 위는 노란 밥, 아래는 검은 그릇 */
+/** 든든한끼 로고 (손그림 밥그릇) */
 export function Logo({ size = 22 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <path d="M3 12a9 9 0 0 1 18 0z" fill={Y} />
-      <path d="M2 12h20a10 9 0 0 1-20 0z" fill={BLACK} />
-    </svg>
-  )
+  return <img src={logoUrl} width={size} height={size} alt="" aria-hidden className="logo-img" draggable={false} />
 }
 
 /** 표 안의 밥그릇. kind: full(찬) | light(연한) | empty(빈) */

@@ -626,7 +626,7 @@ export default function App() {
       <header className="head" ref={headRef}>
         <div className="head-row">
           <button className="brand" onClick={screen === 'gov' ? exitGov : undefined} tabIndex={screen === 'gov' ? 0 : -1} style={{ pointerEvents: screen === 'gov' ? 'auto' : 'none' }}>
-            <Logo />
+            <Logo size={34} />
             <span>든든한끼</span>
           </button>
           <div className="head-btns">

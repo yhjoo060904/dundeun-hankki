@@ -422,3 +422,4 @@ table.rank.wide td:first-child { width: auto; color: var(--black); }
 .gov-panel .gov-card { border-radius: 8px; }
 .g-btn { white-space: nowrap; }
 .q-label { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.logo-img { display: block; object-fit: contain; flex: none; user-select: none; }
