@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { DELIVERY_OFFICE, JUSTDREAM, MARKETS, SITE_BY_ID, DONG_BY_CODE, fmtDist, haversine } from './lib/geo'
 import { applySentence, daysText, distLabel, siteWhen } from './lib/rules'
 import { sendRecord } from './lib/store'
+import { Logo } from './icons'
 
 const kakao = (name, lat, lon) => `https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lon}`
 
@@ -17,7 +18,7 @@ function Card({ children, onClose, tall }) {
 }
 
 // ---------- 급식소 카드 ----------
-export function SiteCard({ site, origin, answers, dong, proxy, onClose, say }) {
+export function SiteCard({ site, origin, answers, dong, proxy, onClose, say, onApply }) {
   if (!site) return null
   const d = origin ? haversine(origin.lat, origin.lon, site.lat, site.lon) : null
   return (
@@ -30,9 +31,14 @@ export function SiteCard({ site, origin, answers, dong, proxy, onClose, say }) {
       )}
       <p className="card-line">{siteWhen(site)} {site.open}~{site.close}</p>
       <p className="card-muted">{site.addr}</p>
-      <p className="card-muted">대상: {site.target}. 신청해서 선정돼야 먹을 수 있어요.</p>
+      <div className="must-apply">
+        <b>신청하고 선정돼야 식사할 수 있는 곳이에요</b>
+        <span>그냥 찾아가서 먹을 수는 없어요. 신청하면 조사 후 선정되고, 기다릴 수 있어요.</span>
+        <span>대상: {site.target}</span>
+      </div>
       <div className="stack">
-        {site.phone && <a className="btn black" href={`tel:${site.phone}`}>전화 걸기 {site.phone}</a>}
+        {onApply && <button className="btn black" onClick={onApply}>이곳에 신청하기 · 신청 도우미</button>}
+        {site.phone && <a className={'btn ' + (onApply ? 'gray' : 'black')} href={`tel:${site.phone}`}>전화 걸기 {site.phone}</a>}
         <a className="btn yellow" href={kakao(site.name, site.lat, site.lon)} target="_blank" rel="noreferrer">카카오맵 길찾기</a>
         {dong && (
           <button
@@ -252,3 +258,37 @@ export function ConfirmReset({ onCancel, onOk }) {
 }
 
 export { SITE_BY_ID }
+
+// ---------- 시작 화면: 닉네임 (이 폰에만 저장, 서버로 안 보냄) ----------
+export function Intro({ onStart }) {
+  const [name, setName] = useState('')
+  const ok = name.trim().length > 0
+  const start = (e) => {
+    e.preventDefault()
+    if (ok) onStart(name.trim())
+  }
+  return (
+    <div className="intro">
+      <div className="intro-mid">
+        <Logo size={96} />
+        <h1>든든한끼</h1>
+        <p>강서구에서 식사할 수 있는 곳을 알려드려요</p>
+      </div>
+      <form className="intro-foot" onSubmit={start}>
+        <label className="fld">
+          <span>뭐라고 불러드릴까요?</span>
+          <input
+            type="text"
+            value={name}
+            maxLength={10}
+            placeholder="닉네임을 적어 주세요"
+            autoComplete="nickname"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <button className="btn black" disabled={!ok} type="submit">시작하기</button>
+        <p className="tiny center">닉네임은 이 폰에만 저장돼요. 이름이나 연락처는 묻지 않아요.</p>
+      </form>
+    </div>
+  )
+}

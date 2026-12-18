@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bowl, BowlGlyph } from './icons'
 import { DELIVERY_OFFICE, JUSTDREAM, fmtDist, SITE_BY_ID } from './lib/geo'
 import {
-  DAY_FULL, DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, daysText, emptyReason, lightReason, priorityLine, siteWhen, todayIdx,
+  DAY_FULL, DAY_NAMES, MEAL_NAMES, cellInPlan, currentMeal, dateLabel, daysText, lightReason, priorityLine, siteWhen, todayIdx,
 } from './lib/rules'
 import { loadDiary, saveDiary, sendRecord, shrinkPhoto } from './lib/store'
 
@@ -41,6 +41,7 @@ export default function Result(props) {
   const [view, setView] = useState('main') // main | near | apply | diary
   const [checkOpen, setCheckOpen] = useState(false)
   const [diary, setDiaryState] = useState(() => (proxy ? { meals: {} } : loadDiary()))
+  const [dirty, setDirty] = useState(false) // 저장하기 누르기 전 고친 내용
   const rootRef = useRef(null)
   const today = todayIdx()
   const cur = currentMeal()
@@ -60,15 +61,25 @@ export default function Result(props) {
   }
 
   // ---------- 식단표 저장 (대신 찾기면 저장 안 함) ----------
-  const setMeal = (meal, patch) => {
+  // 화면에서 고치기만 하고, '식단표 저장하기'를 눌러야 폰에 남는다
+  const setMeal = (meal, patch, persist = false) => {
     const next = { ...diary, meals: { ...diary.meals, [meal]: patch == null ? undefined : { ...(diary.meals[meal] || {}), ...patch } } }
     if (patch == null) delete next.meals[meal]
     setDiaryState(next)
-    if (!proxy && !saveDiary(next)) say('사진이 너무 커서 저장하지 못했어요')
+    if (persist) {
+      if (!proxy) saveDiary(next)
+    } else setDirty(true)
   }
-  const missed = (meal) => {
+  const saveAll = () => {
+    if (proxy) return
+    if (saveDiary(diary)) {
+      setDirty(false)
+      say('식단표를 저장했어요')
+    } else say('사진이 너무 커서 저장하지 못했어요. 사진을 지우고 다시 저장해 주세요')
+  }
+  const missed = (meal, persist) => {
     if (diary.meals[meal]?.ate !== false) sendRecord(dong, '못 먹었어요', { day: today, meal })
-    setMeal(meal, { ate: false, menu: '', comment: '', photo: null })
+    setMeal(meal, { ate: false, menu: '', comment: '', photo: null }, persist)
   }
   const need = (day, meal) => {
     setWeek({ ...week, needs: { ...week.needs, [`${day}-${meal}`]: true } })
@@ -100,8 +111,8 @@ export default function Result(props) {
       ask = {
         q: delivery ? '오늘 점심 도시락 받으셨어요?' : '오늘 점심 다녀오셨어요?',
         a: [
-          ['받았어요', () => setMeal(1, { ate: true })],
-          ['못 받았어요', () => missed(1)],
+          ['받았어요', () => setMeal(1, { ate: true }, true)],
+          ['못 받았어요', () => missed(1, true)],
           ['안 갔어요', () => {}],
         ],
       }
@@ -128,10 +139,9 @@ export default function Result(props) {
         </section>
       )}
       <section className="notice">
-        {(statusPill || (plan.pill && !receiving)) && (
+        {statusPill && (
           <div className="pills">
-            {statusPill && <span className="pill-b">{statusPill}</span>}
-            {plan.pill && !receiving && status !== 'applied' && <span className="pill-y">{plan.pill}</span>}
+            <span className="pill-b">{statusPill}</span>
           </div>
         )}
         <p className="why">{plan.why}</p>
@@ -156,9 +166,9 @@ export default function Result(props) {
     const e = diary.meals[meal]
     if (e?.ate === true) return 'ate'
     if (e?.ate === false) return 'missed'
-    return meal <= cur ? 'ask' : 'later'
+    return 'ask'
   }
-  const STATE_WORD = { ate: '먹음', missed: '못 먹음', ask: '기록 전', later: '아직' }
+  const STATE_WORD = { ate: '먹음', missed: '못 먹음', ask: '' }
 
   const main = (
     <>
@@ -181,7 +191,7 @@ export default function Result(props) {
           <span className="opt-go">›</span>
         </button>
         <button className="opt" onClick={() => go('diary')}>
-          <span className="opt-ico cal">{new Date().getDate()}</span>
+          <span className="opt-ico cal">{new Date().getMonth() + 1}/{new Date().getDate()}</span>
           <span className="opt-txt">
             <b>식단표</b>
             <small className="meal-dots">
@@ -198,7 +208,15 @@ export default function Result(props) {
 
   const back = (title) => (
     <div className="sub-head">
-      <button className="back" onClick={() => go('main')}>← 돌아가기</button>
+      <button
+        className="back"
+        onClick={() => {
+          if (view === 'diary' && dirty) say('아직 저장 안 했어요. 다시 들어오면 쓴 내용이 그대로 있어요')
+          go('main')
+        }}
+      >
+        ← 돌아가기
+      </button>
       <h2>{title}</h2>
     </div>
   )
@@ -360,26 +378,18 @@ export default function Result(props) {
     const inPlan = cellInPlan(plan, today, meal)
     const bowl = inPlan ? (receiving ? 'full' : 'light') : 'empty'
     const e = diary.meals[meal]
-    const future = meal > cur
     const needed = week.needs[`${today}-${meal}`]
-    let info
-    if (inPlan && receiving) info = delivery ? '도시락 배달 받는 끼니예요. 배달 시간은 기관에 물어보세요.' : `${applied.name} ${applied.open}~${applied.close}`
+    let info = null
+    if (inPlan && receiving) info = delivery ? '도시락 배달 받는 끼니예요.' : `${applied.name} ${applied.open}~${applied.close}`
     else if (inPlan) info = lightReason(plan)
-    else info = emptyReason(plan, today, meal)
+    const calBtn = inPlan && receiving && !delivery && meal >= cur && !e && (
+      <button className="btn sm gray" onClick={() => { makeIcs(applied, today); say('달력 파일을 내려받았어요. 30분 전에 알려요.') }}>
+        달력에 넣기
+      </button>
+    )
 
     let body = null
-    if (future) {
-      body = (
-        <>
-          <p className="muted">아직 {MEAL_NAMES[meal]} 시간이 아니에요.</p>
-          {inPlan && receiving && !delivery && (
-            <button className="btn sm black" onClick={() => { makeIcs(applied, today); say('달력 파일을 내려받았어요. 30분 전에 알려요.') }}>
-              달력에 넣기
-            </button>
-          )}
-        </>
-      )
-    } else if (proxy) {
+    if (proxy) {
       body = null
     } else if (!e) {
       body = (
@@ -389,6 +399,7 @@ export default function Result(props) {
             <button className="btn sm black" onClick={() => setMeal(meal, { ate: true })}>먹었어요</button>
             <button className="btn sm gray" onClick={() => missed(meal)}>못 먹었어요</button>
           </div>
+          {calBtn}
         </>
       )
     } else if (e.ate === false) {
@@ -450,12 +461,12 @@ export default function Result(props) {
     }
 
     return (
-      <section key={meal} className={'slot' + (meal === cur ? ' now' : '') + (future ? ' future' : '')}>
+      <section key={meal} className={'slot' + (meal === cur ? ' now' : '')}>
         <div className="slot-head">
           <Bowl kind={bowl} size={38} needed={needed} />
           <div>
             <b>{MEAL_NAMES[meal]}{meal === cur && <em>지금</em>}</b>
-            <small>{info}</small>
+            {info && <small>{info}</small>}
           </div>
         </div>
         {body && <div className="slot-body">{body}</div>}
@@ -469,10 +480,17 @@ export default function Result(props) {
       {back('식단표')}
       <p className="label">오늘 · {now.getMonth() + 1}월 {now.getDate()}일 {DAY_FULL[today]}</p>
       {[0, 1, 2].map(slot)}
+      {!proxy && (
+        <div className="save-bar">
+          <button className={'btn ' + (dirty ? 'black' : 'gray')} onClick={saveAll} disabled={!dirty}>
+            {dirty ? '식단표 저장하기' : '저장했어요 ✓'}
+          </button>
+        </div>
+      )}
       <p className="tiny">
         {proxy
           ? '대신 찾을 때는 식단표를 저장하지 않아요.'
-          : '먹은 식단, 사진, 한마디는 이 폰에만 저장돼요. 서버로 보내지 않아요. 내일이 되면 새로 시작해요.'}
+          : '저장하기를 누르면 이 폰에만 저장돼요. 서버로 보내지 않아요. 내일이 되면 새로 시작해요.'}
       </p>
     </>
   )

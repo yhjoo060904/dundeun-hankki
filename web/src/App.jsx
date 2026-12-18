@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import MapView from './MapView'
 import Sheet from './Sheet'
 import Result from './Result'
-import { Helper, Menu, ConfirmReset, SiteCard, InfoCard } from './Overlays'
+import { Helper, Menu, ConfirmReset, SiteCard, InfoCard, Intro } from './Overlays'
 import { GovPanel, GovLayer, useGov } from './Gov'
 import { Logo, SiteMarker, MarketMarker, Y, BLACK } from './icons'
 import {
@@ -33,6 +33,7 @@ export default function App() {
   const saved = useMemo(() => loadSaved(), [])
   const [screen, setScreen] = useState(saved ? 'result' : 'home')
   const [mode, setMode] = useState('self')
+  const [nick, setNick] = useState(() => localStorage.getItem('dundun.nick') || '') // 이 폰에만
   const [dong, setDong] = useState(saved?.dong || null)
   const [origin, setOrigin] = useState(saved?.origin || null)
   const [answers, setAnswers] = useState(saved?.answers || {})
@@ -331,7 +332,7 @@ export default function App() {
   let sub = ''
   if (screen === 'home') {
     title = '이번 주,\n어디서 식사하실까요?'
-    sub = '강서구에서 식사할 수 있는 곳을 알려드려요'
+    sub = nick ? `${nick}님, 강서구에서 식사할 수 있는 곳을 알려드려요` : '강서구에서 식사할 수 있는 곳을 알려드려요'
   } else if (screen === 'pick') {
     title = proxy ? '그분은 어디 사세요?' : '어디 사세요?'
     sub = proxy ? '대신 찾은 결과는 이 폰에 저장하지 않아요' : '지도에서 집 위치를 눌러요'
@@ -681,6 +682,15 @@ export default function App() {
 
       {toast && <div className="toast" key={toast}>{toast}</div>}
 
+      {!nick && (
+        <Intro
+          onStart={(n) => {
+            try { localStorage.setItem('dundun.nick', n) } catch { /* 저장 못 해도 계속 */ }
+            setNick(n)
+          }}
+        />
+      )}
+
       {ov?.type === 'site' && (
         <SiteCard
           site={SITE_BY_ID[ov.id]}
@@ -690,6 +700,11 @@ export default function App() {
           proxy={proxy}
           onClose={closeOverlay}
           say={say}
+          onApply={
+            screen === 'result' && plan && plan.kind === 'site' && plan.near3.some((x) => x.id === ov.id)
+              ? () => setOverlay({ type: 'helper', site: ov.id })
+              : null
+          }
         />
       )}
       {ov && ['market', 'justdream', 'voucher', 'childcard'].includes(ov.type) && (
@@ -701,7 +716,7 @@ export default function App() {
           answers={answers}
           dongName={dongName}
           proxy={proxy}
-          initialSite={applySite}
+          initialSite={ov.site || applySite}
           onClose={() => setOverlay(null)}
           onApplied={(siteId) => {
             const today = new Date().toISOString()

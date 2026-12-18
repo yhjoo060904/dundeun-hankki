@@ -121,6 +121,8 @@ DELIVERY_NAMES = {
 }
 DELIVERY_OFFICE = {"name": "강서구청 어르신복지과", "phone": "02-2600-6382",
                    "source": "강서구청 누리집 저소득 어르신 급식지원사업"}
+# 표준데이터와 강서구청 수행기관 표의 번호가 다른 곳: 구청 표를 따른다
+PHONE_FIX = {"등촌9종합사회복지관": "02-2658-3320"}  # 표준데이터 02-2658-3330
 supports = load("1_supports.json")
 sites = []
 for s in supports:
@@ -134,7 +136,7 @@ for s in supports:
         "lat": s["lat"],
         "lon": s["lon"],
         "xy": xy,
-        "phone": s["phone"],
+        "phone": PHONE_FIX.get(s["name"], s["phone"]),
         "days": s["days"],
         "meals": s["meals"],
         "open": s["open"],
